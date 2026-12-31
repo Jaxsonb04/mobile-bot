@@ -20,7 +20,7 @@
   const menus = $$("[data-pop]").map((b) => [b, document.getElementById(b.dataset.pop)]);
   const close = (except) => { for (const [b, p] of menus) if (p !== except) { p.classList.remove("on"); b.setAttribute("aria-expanded", "false"); } };
   for (const [b, p] of menus) {
-    b.addEventListener("click", () => { const on = !p.classList.contains("on"); close(p); p.classList.toggle("on", on); b.setAttribute("aria-expanded", on); if (on) { const a = $("a[aria-current]", p) || $("a", p); if (a) a.focus({ preventScroll: true }); } });
+    b.addEventListener("click", () => { const on = !p.classList.contains("on"); close(p); p.classList.toggle("on", on); b.setAttribute("aria-expanded", on); if (on) { const a = $("a[aria-current]", p) || $("a", p); if (a) { a.focus({ preventScroll: true }); p.scrollTop = a.offsetTop - p.clientHeight / 2; } } });
     p.addEventListener("click", (e) => { if (e.target.closest("a")) close(); });
     p.addEventListener("focusout", (e) => { if (e.relatedTarget && !p.contains(e.relatedTarget) && e.relatedTarget !== b) close(); });
   }
@@ -28,16 +28,16 @@
   addEventListener("click", (e) => { if (!e.target.closest(".pop, [data-pop]")) close(); });
   addEventListener("keydown", (e) => { if (e.key !== "Escape") return; const open = menus.find(([, p]) => p.classList.contains("on")); if (open) { close(); open[0].focus(); } });
 
-  // Where you are: names the section in the middle of the window, fills the ring, and marks the contents list.
-  const spy = $$("[data-spy]").filter((s) => s.id), marks = $$("#toc a, .side-toc a"), side = $(".side .stage"), sideToc = $(".side") || $(".with-toc > .side-toc");
+  // Track the section below the sticky header and update the reading progress.
+  const ring = $(".ring"), spy = $$("[data-spy]").filter((s) => s.id), marks = $$("#toc a, .side-toc a"), side = $(".side .stage"), sideToc = $(".side") || $(".with-toc > .side-toc");
   let here = null, waiting = false;
   const where = () => {
     waiting = false;
-    const max = root.scrollHeight - innerHeight, seen = spy.filter((s) => s.offsetParent !== null || s.getClientRects().length);
+    const max = root.scrollHeight - innerHeight, seen = spy.filter((s) => !s.hidden);
     let at = seen[0];
-    for (const s of seen) if (s.getBoundingClientRect().top < innerHeight * .45) at = s;
+    for (const s of seen) if (scrollY > 4 && s.getBoundingClientRect().top <= Math.min(innerHeight * .35, 180)) at = s;
     if (scrollY >= max - 4 && scrollY > 0) at = seen[seen.length - 1];
-    $(".ring").style.setProperty("--read", max > 0 ? Math.min(1, scrollY / max) : 0);
+    ring.style.setProperty("--read", max > 0 ? Math.min(1, scrollY / max) : 0);
     if (!at || at === here) return;
     here = at;
     $("#now").textContent = at.dataset.now || at.dataset.spy;
@@ -71,7 +71,6 @@
   });
 
   // Dots on a robot picture. A dot and its row open the same card. The row, or the plain list, is the keyboard route.
-  const ease = "cubic-bezier(.22,1,.36,1)";
   for (const bot of $$(".spots")) {
     const dots = $$(".dot[data-f]", bot), layer = $(".dots", bot), rows = $$(".rows button", bot), one = bot.matches(".opened") && $(".card", bot);
     let shown = null, pinned = false, later;
@@ -223,7 +222,7 @@
     let el; try { el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) { return; }
     if (!el) return;
     if (el.hidden || el.closest("[hidden]")) { const all = $("[name=project][value=all]"); if (all) { all.checked = true; all.dispatchEvent(new Event("change")); } }
-    if (el.matches("details")) { el.open = true; el.scrollIntoView(); }
+    if (el.matches("details")) { el.open = true; el.scrollIntoView({ behavior: "instant" }); }
   };
   addEventListener("hashchange", arrive); arrive();
   let wasOpen = [];
@@ -250,17 +249,17 @@
     box.addEventListener("click", (e) => { if (e.target.localName !== "img") box.close(); });
   }
 
+  new ResizeObserver(soon).observe(document.body);
   addEventListener("scroll", soon, { passive: true }); addEventListener("resize", soon); addEventListener("load", soon); where();
 
-  // Entrances: everything is visible by default, and plays its entrance once as it comes into view.
-  if (!root.animate) return;
-  const rise = (el, delay = 0) => el.animate([{ opacity: 0, transform: "translateY(28px)" }, { opacity: 1, transform: "none" }], { duration: 700, delay, easing: ease, fill: "backwards" });
-  const enter = (sel, run) => {
-    const io = new IntersectionObserver((xs) => { for (const x of xs) if (x.isIntersecting) { io.unobserve(x.target); if (!still.matches) run(x.target); } });
-    for (const el of $$(sel)) if (el.getBoundingClientRect().top > innerHeight) io.observe(el);
-  };
-  enter("main h2:not(.model h2), .head > p, .film, .job figure, .score, .tip-over > div, .compare, .figure, .opened, #size figure", (el) => rise(el));
-  enter(".rail, .steps, .explore ul, .cards, .photos, .trio", (el) => Array.from(el.children).forEach((k, i) => rise(k, i * 90)));
-  enter(".zones", (el) => $$(".on", el).forEach((k, i) => k.animate([{ transform: "scale(0)" }, { transform: "none" }], { duration: 450, delay: 150 + i * 22, easing: ease, fill: "backwards" })));
-  enter(".tilt", (el) => el.animate([{ transform: "rotate(0)" }, { transform: getComputedStyle(el).transform }], { duration: 1300, delay: 350, easing: ease, fill: "backwards" }));
+  // Keep content in place during fast scrolls and anchor jumps.
+  if (!root.animate || still.matches) return;
+  const enter = new IntersectionObserver((xs) => {
+    for (const x of xs) if (x.isIntersecting) {
+      enter.unobserve(x.target);
+      if (!still.matches && x.boundingClientRect.top > innerHeight * .7)
+        x.target.animate([{ opacity: .65 }, { opacity: 1 }], { duration: 180 });
+    }
+  }, { rootMargin: "0px 0px 60px" });
+  for (const el of $$(".rail, .film, .job figure, .cards, .photos, .trio, .explore ul")) enter.observe(el);
 })();

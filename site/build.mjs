@@ -60,22 +60,22 @@ const compare = ({ a, b, w, h, la, lb, alt, start = 50 }) => `<div class="compar
 
 // ---------- layout ----------
 const pages = [
-  ["index.html", "Home", "The project on one page"],
-  ["robot.html", "Robot", "Every system, with a 3D model you can take apart"],
-  ["roadmap.html", "Roadmap", "Six phases, and the tests that end each one"],
-  ["findings.html", "Findings", "What I expected, what I found and what changed"],
-  ["log.html", "Log", "Dated notes on the work, newest first"],
-  ["arm.html", "First robot", "The arm that puts tools away on its own"],
+  ["index.html", "Home", "Project overview"],
+  ["robot.html", "Robot", "Interactive 3D model and parts"],
+  ["roadmap.html", "Roadmap", "Build phases and tests"],
+  ["findings.html", "Findings", "Design changes and test results"],
+  ["log.html", "Log", "Build notes by date"],
+  ["arm.html", "First robot", "Tool sorting with the SO-101"],
 ];
 
 const explore = (self) => {
   const extra = {
     "robot.html": render("front"),
     "arm.html": `<img src="media/2026-10-15-shoulder-assembly.jpg" width="900" height="1120" loading="lazy" alt="">`,
-    "index.html": `<small>The robot and its ${features.length} planned features</small>`,
-    "roadmap.html": `<small>Phase 1 is planned to start January&nbsp;4, 2027</small>`,
-    "findings.html": `<small>${c.findings.length} so far, including the times I was wrong</small>`,
-    "log.html": `<small>Latest: ${entries[0].title}, ${long(entries[0].date).replace(/ (\d)/, "&nbsp;$1")}</small>`,
+    "index.html": `<small>${features.length} planned features</small>`,
+    "roadmap.html": `<small>Starts January&nbsp;4, 2027</small>`,
+    "findings.html": `<small>${c.findings.length} findings</small>`,
+    "log.html": `<small>Updated ${long(entries[0].date).replace(/ (\d)/, "&nbsp;$1")}</small>`,
   };
   const list = pages.filter(([f]) => f !== self && !(self === "index.html" && f === self)), pics = list.filter(([f]) => /robot|arm/.test(f)), rest = list.filter(([f]) => !/robot|arm/.test(f));
   return `<section class="wrap explore" id="more" data-spy="Explore">
@@ -115,10 +115,10 @@ const page = (file, { title, description, body, scripts = [], styles = [] }) => 
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar">
-  <a class="brand" href="index.html">Jaxson Bie</a>
+  <a class="brand" href="index.html">Mobile Bot</a>
   <nav class="pages" aria-label="Pages">${each(pages, ([f, name, what], i) => f === "index.html" ? `<a href="${f}"${at(f)}>${name}</a>` : `<span class="has"><a href="${f}"${at(f)} aria-describedby="n${i}">${name}</a><span class="tip" role="tooltip" id="n${i}">${what}</span></span>`)}</nav>
-  <button type="button" class="here" data-pop="toc" aria-expanded="false" aria-controls="toc"><span class="vh">On this page. Now at: </span><svg class="ring" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><circle cx="10" cy="10" r="8" pathLength="100"/></svg><span id="now">${spots[0][1]}</span>${chev}</button>
-  <button type="button" class="burger" data-pop="menu" aria-expanded="false" aria-controls="menu">Menu</button>
+  <button type="button" class="here" data-pop="toc" aria-expanded="false" aria-controls="toc"><svg class="ring" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><circle cx="10" cy="10" r="8" pathLength="100"/></svg><span class="location">Sections<span id="now">${spots[0][1]}</span></span>${chev}</button>
+  <button type="button" class="burger" data-pop="menu" aria-expanded="false" aria-controls="menu"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 4h14M1 8h14M1 12h14" stroke="currentColor" stroke-width="1.6"/></svg>Pages</button>
 </header>
 <nav id="toc" class="pop" aria-label="On this page"><p>On this page</p>${list}</nav>
 <nav id="menu" class="pop" aria-label="All pages"><ul>${each(pages, ([f, name, what]) => `<li><a href="${f}"${at(f)}><b>${name}</b><span>${what}</span></a></li>`)}</ul></nav>
