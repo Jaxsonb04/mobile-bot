@@ -115,7 +115,7 @@ async function mount(canvas, opt = {}) {
   const gl = canvas.getContext('webgl2', { antialias:false, alpha:false, powerPreference:'high-performance' });
   if (!gl) throw new Error('webgl2');
   const d = typeof opt.data === 'object' ? opt.data : await (await fetch(opt.data || 'robot.json')).json();
-  const bin = Uint8Array.from(atob(d.bin), c => c.charCodeAt(0)).buffer;
+  const bin = (Uint8Array.fromBase64 ? Uint8Array.fromBase64(d.bin) : Uint8Array.from(atob(d.bin), c => c.charCodeAt(0))).buffer;
   const prog = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v],[gl.FRAGMENT_SHADER, f]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); const u = {}; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); } return { p, u }; };
   const main = prog(VS, FS), flo = prog(VS, FLOOR), rib = prog(RVS, RFS), edge = prog(QVS, EFS), down = prog(QVS, DFS);
   const mesh = (pos, nor, idx) => { const a = gl.createVertexArray(); gl.bindVertexArray(a); let b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, pos, gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, nor, gl.STATIC_DRAW); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.BYTE, true, 0, 0); b = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW); gl.bindVertexArray(null); return { a, n: idx.length }; };
@@ -144,10 +144,11 @@ async function mount(canvas, opt = {}) {
   const floorMesh = mesh(new Float32Array([-1600,-1600,0,1600,-1600,0,1600,1600,0,-1600,1600,0]), new Int8Array([0,0,127,0,0,127,0,0,127,0,0,127]), new Uint16Array([0,1,2,0,2,3]));
   const ribA = gl.createVertexArray(), ribB = gl.createBuffer(); gl.bindVertexArray(ribA); gl.bindBuffer(gl.ARRAY_BUFFER, ribB); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null);
   // ---------- targets
-  let W = 0, H = 0, gw = 0, gh = 0, ss = 2, fb, fb2, tC, tG, tZ, tE;
+  let budget, W = 0, H = 0, gw = 0, gh = 0, ss = 2, fb, fb2, tC, tG, tZ, tE;
   const tex = (f, i, t, l) => { const x = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x); gl.texImage2D(gl.TEXTURE_2D, 0, i, gw, gh, 0, f, t, null); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, l ? gl.LINEAR : gl.NEAREST); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); return x; };
   function size() {
-    const dpr = min(2, devicePixelRatio || 1), w = max(2, Math.round(canvas.clientWidth * dpr)), h = max(2, Math.round(canvas.clientHeight * dpr)); if (w === W && h === H) return;
+    const dpr = min(2, devicePixelRatio || 1), w = max(2, Math.round(canvas.clientWidth * dpr)), h = max(2, Math.round(canvas.clientHeight * dpr)); if (w === W && h === H && budget === opt.maxSamples) return;
+    budget = opt.maxSamples;
     W = canvas.width = w; H = canvas.height = h; ss = min(2, sqrt((opt.maxSamples || 6.5e6) / (w*h))); gw = Math.round(w*ss); gh = Math.round(h*ss);
     for (const t of [tC,tG,tZ,tE]) t && gl.deleteTexture(t); for (const f of [fb,fb2]) f && gl.deleteFramebuffer(f);
     tC = tex(gl.RGBA, gl.RGBA8, gl.UNSIGNED_BYTE); tG = tex(gl.RGBA, gl.RGBA8, gl.UNSIGNED_BYTE); tZ = tex(gl.DEPTH_COMPONENT, gl.DEPTH_COMPONENT24, gl.UNSIGNED_INT); tE = tex(gl.RGBA, gl.RGBA8, gl.UNSIGNED_BYTE, 1);
@@ -156,7 +157,7 @@ async function mount(canvas, opt = {}) {
   }
   // ---------- state
   const still = matchMedia('(prefers-reduced-motion: reduce)'); let theme = { bg:[.984,.984,.98], paper:[1,1,1], ink:[.13,.13,.15], dark:0 };
-  let name = 'robot', V = VIEWS.robot, clock = 0, sceneT = 0, last = 0, dirty = true, seen = true, playing = true, picked = null, hover = null, stopped = false, stopT = 0, raf = 0;
+  let name = 'robot', V = VIEWS.robot, clock = 0, sceneT = 0, last = 0, dirty = true, seen = true, playing = !still.matches, picked = null, hover = null, stopped = false, stopT = 0, raf = 0;
   const S = { apart:0, wantApart:0, az:35, el:17, wAz:35, wEl:17, frame:null, wheel:[0,0,0], rpm:[0,0,0], body:[0,0,0], bodyW:0, q:[[...FOLD],[...FOLD]], trash:0, map:0, show:[1,1], routes:0, cones:0, run:1, press:0, scan:0, hits:[], zoom:1 };
   const lerpQ = (a, b, t) => a.map((x, i) => mix(x, b[i], ease(t))), withPan = (q, p, g) => { q = [...q]; q[0] = p; if (g != null) q[5] = g; return q; };
   // one arm picks up its piece of trash, lifts it, turns and drops it in the bin, then the other arm does the same
@@ -168,23 +169,29 @@ async function mount(canvas, opt = {}) {
     let B = A, show = 1; if (u > SHUT) { B = mul(mul(hand(min(u, LET)), inv(hand(SHUT))), A); if (u > LET) { const d = u - LET, c0 = [0,0,0], c = pt(B, c0), f = clamp(d/.2), low = s > 0 ? 72 : 38; B = [...B]; B[12] += (BIN.x - c[0])*f; B[13] += (BIN.y - c[1])*f; B[14] += max(low, c[2] - 4905*d*d) - c[2]; } show = u < 7.6 ? 1 : u < 8.1 ? 1 - (u-7.6)/.5 : u < 8.5 ? 0 : clamp((u-8.5)/.5); if (u > 8.1) B = A; }
     return { q:pickPose(u, s), B, show }; }
   const drivePath = t => { const w = .9, r = 105; return [r*cos(w*t) - r*.0, r*sin(w*t), .55*sin(.45*t)]; };
-  function update(dt, now) {
-    const k = still.matches ? 1 : 1 - exp(-dt*4.2), kk = still.matches ? 1 : 1 - exp(-dt*3), mv = playing && !still.matches; if (mv) { clock += dt; sceneT += dt; } const t = still.matches ? 2.8 : sceneT, sc = V.scene;
+  const turntable = () => name === 'robot' || name === 'apart';
+  function update(dt) {
+    const k = still.matches ? 1 : 1 - exp(-dt*4.2), kk = still.matches ? 1 : 1 - exp(-dt*3), mv = playing;
+    if (mv) {
+      clock += dt; sceneT += dt;
+      if (turntable() && !drag) S.wAz += dt * 9;
+    }
+    const t = sceneT, sc = V.scene;
     S.apart += (S.wantApart - S.apart)*kk; S.az += (S.wAz - S.az)*k; S.el += (S.wEl - S.el)*k;
     S.trash += ((V.trash ? 1 : 0) - S.trash)*k; S.map += ((sc === 'map' ? 1 : 0) - S.map)*k; S.routes += ((V.links && S.apart > .7 ? 1 : 0) - S.routes)*k; S.cones += ((V.cones ? 1 : 0) - S.cones)*k;
     // drive
-    let body = [0,0,0], vel = [0,0,0]; const run = sc === 'power' ? (stopped ? 0 : 1) : 1; S.run += (run - S.run)*(1 - exp(-dt*7)); S.press += ((stopped ? 1 : 0) - S.press)*(1 - exp(-dt*18));
-    if (sc === 'drive') { body = drivePath(t); const a = drivePath(t-.01), b = drivePath(t+.01); vel = body.map((_, i) => (b[i]-a[i])/.02); if (still.matches) body = [0,0,0]; }
+    let body = [0,0,0], vel = [0,0,0]; const run = sc === 'power' ? (stopped ? 0 : 1) : 1; S.run += (run - S.run)*(still.matches ? 1 : 1 - exp(-dt*7)); S.press += ((stopped ? 1 : 0) - S.press)*(still.matches ? 1 : 1 - exp(-dt*18));
+    if (sc === 'drive') { body = drivePath(t); const a = drivePath(t-.01), b = drivePath(t+.01); vel = body.map((_, i) => (b[i]-a[i])/.02); }
     S.bodyW += ((sc === 'drive' ? 1 : 0) - S.bodyW)*k; if (sc === 'drive') S.path = body; const P = S.path || [0,0,0]; S.body = P.map(x => x*S.bodyW);
     const yaw = S.body[2], vb = [cos(yaw)*vel[0]+sin(yaw)*vel[1], -sin(yaw)*vel[0]+cos(yaw)*vel[1]];
     WHEEL.forEach((a, i) => { a *= RAD; let w = -((-sin(a)*vb[0] + cos(a)*vb[1]) + WR*vel[2]) / WZ; if (sc === 'wheel') w = i ? 0 : 3.2; if (sc === 'power') w = 3.2*S.run; if (mv) S.wheel[i] += w*dt; S.rpm[i] = w*60/(2*PI); });
     // arms
-    for (const s of [0,1]) { const sd = s ? -1 : 1, r = pick(max(0, t - .9), sd); let g = sc === 'pick' ? r.q : FOLD; if (sc === 'power' && stopped) g = SLUMP;
+    for (const s of [0,1]) { const r = sc === 'pick' && pick(max(0, t - .9), s ? -1 : 1); let g = sc === 'pick' ? r.q : FOLD; if (sc === 'power' && stopped) g = SLUMP;
       S.q[s] = S.q[s].map((x, i) => sc === 'pick' && sceneT > 1.6 ? g[i] : x + (g[i]-x)*(still.matches ? 1 : 1 - exp(-dt*(stopped ? 5 : 4)))); S['b'+s] = sc === 'pick' ? r.B : GRAB[s].at; S.show[s] = sc === 'pick' ? r.show : 1; }
     S.scan = mv ? (S.scan + dt*2.6) % (2*PI) : S.scan;
     // which parts are lit
     for (const it of items) { const l = it.prop ? (it.trash ? 1 : 0) : V.lit.test(it.name) ? 1 : 0; const sel = picked && it.name === picked.name && (it.side === picked.side || !picked.side), h = hover && it.name === hover.name && it.side === hover.side;
-      it.lit += (l - it.lit)*k; it.tone += ((it.prop ? (it.trash ? .8 : .4) : l ? .95 : .34) - it.tone)*k; it.hot += ((sel ? 1 : h ? .5 : 0) - it.hot)*(1 - exp(-dt*14)); const vis = it.map ? S.map : it.pick ? S.trash*S.show[it.pick-1] : it.trash ? S.trash : 1; it.alpha = vis; }
+      it.lit += (l - it.lit)*k; it.tone += ((it.prop ? (it.trash ? .8 : .4) : l ? .95 : .34) - it.tone)*k; it.hot += ((sel ? 1 : h ? .5 : 0) - it.hot)*(still.matches ? 1 : 1 - exp(-dt*14)); const vis = it.map ? S.map : it.pick ? S.trash*S.show[it.pick-1] : it.trash ? S.trash : 1; it.alpha = vis; }
   }
   // a part's place in the world
   function place() {
@@ -201,10 +208,11 @@ async function mount(canvas, opt = {}) {
     let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9; const add = p => { const x = dot(p,R), y = dot(p,U); x0=min(x0,x);x1=max(x1,x);y0=min(y0,y);y1=max(y1,y); };
     const corners = (b, m) => { for (let i = 0; i < 8; i++) { const p = [b[i&1?3:0], b[i&2?4:1], b[i&4?5:2]]; add(m ? pt(m, p) : p); } };
     const w = abs(S.wantApart - V.apart) < .12; if (V.box && w) { const b = V.box; corners([b[0],b[2],b[4],b[1],b[3],b[5]]); } else for (const it of items) if (!it.prop) { const o = it.off, e = S.wantApart, c = it.link >= 0 ? pt(it.m, it.c) : null; if (c) { add(c); continue; } const b = it.box; corners([b[0]+o[0]*e,b[1]+o[1]*e,b[2]+o[2]*e,b[3]+o[0]*e,b[4]+o[1]*e,b[5]+o[2]*e]); }
-    const pad = V.box && w ? 1.04 : 1.16, s = max((x1-x0)*pad/W, (y1-y0)*pad/H), g = [(x0+x1)/2, (y0+y1)/2, Math.log(s)]; if (!S.frame || still.matches) S.frame = g; else { const k = 1 - exp(-dt*3.4); S.frame = S.frame.map((x, i) => x + (g[i]-x)*k); } }
+    const pad = V.box && w ? 1.04 : 1.16, [width, height, lift] = opt.room || [1, 1, 0],
+      s = max((x1-x0)*pad/(W*width), (y1-y0)*pad/(H*height)), g = [(x0+x1)/2, (y0+y1)/2 - lift*H*s, Math.log(s)]; if (!S.frame || still.matches) S.frame = g; else { const k = 1 - exp(-dt*3.4); S.frame = S.frame.map((x, i) => x + (g[i]-x)*k); } }
   // ribbons: routes, laser rays, camera views
-  const routes = () => { const out = []; const push = (pts, width, col, dash = 0, speed = 0) => out.push({ pts, width, col, dash, speed }); const OR = [.94,.376,.122], IK = theme.dark ? [.75,.75,.75] : [.42,.42,.45];
-    let ri = 0; if (S.routes > .02 && V.links) for (const [a, b, sw] of LINKS[V.links]) { const A = byName[a], B = byName[b]; if (!A || !B) continue; const p = pt(A.m, A.c), q = pt(B.m, B.c), on = !sw || !stopped; const zc = mix(p[2], q[2], .3 + .4*((ri++*.37)%1)); const pts = abs(p[2]-q[2]) > 60 ? [p, [p[0],p[1],zc], [q[0],q[1],zc], q] : [p, q]; const n = S.routes, base = V.links === 'power' ? (on ? [.97,.72,.58] : [.72,.72,.72]) : [.62,.72,.92]; push(cut(pts, n), 2.6, theme.dark ? base.map(x => x*.5) : base); push(cut(pts, n).map(p => p.map((x, i) => x + D[i]*1.5)), on ? 4.2 : .01, V.links === 'power' ? (on ? OR : [.6,.6,.6]) : theme.dark ? [.55,.72,1] : [.17,.36,.78], on ? 26 : 9, on && !still.matches ? 90 : 0); }
+  const routes = () => { const out = []; const push = (pts, width, col, dash = 0, speed = 0) => out.push({ pts, width, col, dash, speed }); const OR = theme.acc || [.94,.376,.122], IK = theme.dark ? [.75,.75,.75] : [.42,.42,.45];
+    let ri = 0; if (S.routes > .02 && V.links) for (const [a, b, sw] of LINKS[V.links]) { const A = byName[a], B = byName[b]; if (!A || !B) continue; const p = pt(A.m, A.c), q = pt(B.m, B.c), on = !sw || !stopped; const zc = mix(p[2], q[2], .3 + .4*((ri++*.37)%1)); const pts = abs(p[2]-q[2]) > 60 ? [p, [p[0],p[1],zc], [q[0],q[1],zc], q] : [p, q]; const n = S.routes, base = V.links === 'power' ? (on ? [.97,.72,.58] : [.72,.72,.72]) : theme.data || [.62,.72,.92]; push(cut(pts, n), 2.6, theme.dark ? base.map(x => x*.5) : base); push(cut(pts, n).map(p => p.map((x, i) => x + D[i]*1.5)), on ? 4.2 : .01, V.links === 'power' ? (on ? OR : [.6,.6,.6]) : theme.dark ? [.55,.72,1] : [.17,.36,.78], on ? 26 : 9, on ? 90 : 0); }
     if (S.map > .05) { const N = 120, z = 158; for (let i = 0; i < N; i++) { const a = i/N*2*PI, age = ((S.scan - a) / (2*PI) + 2) % 1, r = cast(a); if (age < .3) { const f = 1 - age/.3, l = r < 900 ? r : 620; push([[27*cos(a),27*sin(a),z],[l*cos(a),l*sin(a),z]], 1.4 + 1.8*f, mixc(theme.dark ? [.30,.20,.15] : [.98,.80,.70], OR, f*f)); } if (r < 900) { const c = [r*cos(a), r*sin(a), z]; push([c.map((x, i) => x + D[i]*6 - U[i]*6), c.map((x, i) => x + D[i]*6 + U[i]*6)], 12, mixc(OR, theme.bg, age*.35)); } } }
     if (S.cones > .05) { const f = S.cones; const cone = (m, o, dir, up, hx, hy, len) => { const right = [dir[1]*up[2]-dir[2]*up[1], dir[2]*up[0]-dir[0]*up[2], dir[0]*up[1]-dir[1]*up[0]], O = pt(m, o), C = [[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b]) => { const e = pt(m, [0,1,2].map(i => o[i] + (dir[i] + a*hx*right[i] + b*hy*up[i])*len)); let k = 1; if (e[2] < 2 && O[2] > 2) k = (O[2]-2)/(O[2]-e[2]); return O.map((x, i) => mix(x, e[i], k*f)); }); for (const c of C) push([O, c], 1.8, IK); push([...C, C[0]], 2.4, OR); };
       const h = 45*RAD; cone(byName['Head shell'].m, byName['Head camera lens'].c, [cos(h),0,-sin(h)], [sin(h),0,cos(h)], .5, .4, 640);
@@ -230,24 +238,53 @@ async function mount(canvas, opt = {}) {
   const at = (x, y) => { const b = canvas.getBoundingClientRect(), px = new Uint8Array(4), X = floor((x-b.left)/b.width*gw), Y = floor((1-(y-b.top)/b.height)*gh); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.readBuffer(gl.COLOR_ATTACHMENT1); gl.readPixels(X, Y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); gl.readBuffer(gl.COLOR_ATTACHMENT0); return px[0] ? items[px[0]-1] : null; };
   function readout() { if (!opt.onReadout) return; const sc = V.scene, f = x => (x < -.5 ? '\u2212' : '') + abs(Math.round(x)); let s = '';
     if (hover) s = hover.name + (hover.side ? hover.side > 0 ? ', left' : ', right' : ''); else if (sc === 'drive') s = 'wheels ' + S.rpm.map(f).join(' / ') + ' rpm'; else if (sc === 'wheel') s = f(abs(S.rpm[0])) + ' rpm, held by the actuator'; else if (sc === 'power') s = stopped ? 'relay open: wheels and arms off' : 'relay closed: motors have power'; else if (sc === 'map') s = 'beam 158 mm above the floor'; else if (name === 'robot') s = '388 × 345 × 671 mm, about 11.1 kg'; else if (name === 'apart') s = items.filter(i => !i.prop).length + ' parts drawn from the CAD'; else if (name === 'brain') s = '3 cameras in, 15 numbers out'; else if (V.scene === 'pick') s = 'left shoulder ' + f(S.q[0][1]) + '°, elbow ' + f(S.q[0][2]) + '°, gripper ' + f(S.q[0][5]) + '°'; opt.onReadout(s); }
-  let fast = 0; function loop(now) { raf = 0; const dt = min(.05, (now - last)/1000 || .016); last = now; size(); update(dt, now); place(); axes(); frame(dt); render(); if (now - fast > 90) { fast = now; readout(); } if (seen && !document.hidden && !(still.matches && !dirty)) raf = requestAnimationFrame(loop); dirty = false; }
-  const wake = () => { dirty = true; if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } };
+  let fast = 0, settleUntil = 0, hoverAt = null;
+  function loop(now) {
+    raf = 0;
+    if (!seen || document.hidden || gl.isContextLost()) return;
+    const dt = clamp((now - last)/1000, 0, .05);
+    last = now;
+    if (hoverAt) {
+      hover = at(...hoverAt); hoverAt = null;
+      canvas.style.cursor = hover ? 'pointer' : 'grab';
+    }
+    size(); update(dt); place(); axes(); frame(dt); render();
+    if (dirty || now - fast > 90) { fast = now; readout(); }
+    dirty = false;
+    if (playing || now < settleUntil) raf = requestAnimationFrame(loop);
+  }
+  // A paused scene only needs frames while responding to a manual change.
+  const wake = () => {
+    dirty = true;
+    if (!playing && !still.matches) settleUntil = performance.now() + 1600;
+    if (!raf && seen && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(loop); }
+  };
   // ---------- hands
   let drag = null, moved = 0; const pts = new Map();
   canvas.addEventListener('pointerdown', e => { pts.set(e.pointerId, e); drag = { x:e.clientX, y:e.clientY, az:S.wAz, el:S.wEl, t:e.pointerType }; moved = 0; });
-  canvas.addEventListener('pointermove', e => { if (drag && pts.has(e.pointerId)) { const dx = e.clientX-drag.x, dy = e.clientY-drag.y; moved = max(moved, hypot(dx,dy)); if (moved > 4) { if (!canvas.hasPointerCapture?.(e.pointerId)) try { canvas.setPointerCapture(e.pointerId); } catch {} S.wAz = drag.az - dx*.45; if (drag.t !== 'touch') S.wEl = clamp(drag.el + dy*.3, 4, 78); } wake(); } else if (e.pointerType === 'mouse') { const h = at(e.clientX, e.clientY); if (h !== hover) { hover = h; canvas.style.cursor = h ? 'pointer' : 'grab'; wake(); } } });
+  canvas.addEventListener('pointermove', e => { if (drag && pts.has(e.pointerId)) { const dx = e.clientX-drag.x, dy = e.clientY-drag.y; moved = max(moved, hypot(dx,dy)); if (moved > 4) { if (turntable() && playing) api.play(false); if (!canvas.hasPointerCapture?.(e.pointerId)) try { canvas.setPointerCapture(e.pointerId); } catch {} S.wAz = drag.az - dx*.45; if (drag.t !== 'touch') S.wEl = clamp(drag.el + dy*.3, 4, 78); } wake(); } else if (e.pointerType === 'mouse') { hoverAt = [e.clientX, e.clientY]; wake(); } });
   const up = e => { if (drag && moved <= 4 && e.type === 'pointerup') { const h = at(e.clientX, e.clientY); api.select(h && !h.prop ? h : null, true); } pts.delete(e.pointerId); drag = null; };
-  canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up); canvas.addEventListener('pointerleave', () => { if (hover) { hover = null; wake(); } });
-  canvas.addEventListener('keydown', e => { const m = { ArrowLeft:[-12,0], ArrowRight:[12,0], ArrowUp:[0,6], ArrowDown:[0,-6] }[e.key]; if (m) { e.preventDefault(); S.wAz += m[0]; S.wEl = clamp(S.wEl+m[1], 4, 78); wake(); } });
-  new ResizeObserver(() => wake()).observe(canvas); new IntersectionObserver(r => { seen = r[0].isIntersecting; if (seen) wake(); }).observe(canvas); document.addEventListener('visibilitychange', () => !document.hidden && wake()); still.addEventListener('change', wake);
+  canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up); canvas.addEventListener('pointerleave', () => { hoverAt = null; if (hover) { hover = null; wake(); } });
+  canvas.addEventListener('keydown', e => { const m = { ArrowLeft:[-12,0], ArrowRight:[12,0], ArrowUp:[0,6], ArrowDown:[0,-6] }[e.key]; if (m) { e.preventDefault(); if (turntable() && playing) api.play(false); S.wAz += m[0]; S.wEl = clamp(S.wEl+m[1], 4, 78); wake(); } });
+  new ResizeObserver(() => wake()).observe(canvas); new IntersectionObserver(r => { seen = r[0].isIntersecting; if (seen) wake(); }).observe(canvas); document.addEventListener('visibilitychange', () => !document.hidden && wake()); still.addEventListener('change', () => api.play(!still.matches));
   const api = {
-    view(n) { if (!VIEWS[n]) return; if (n !== name || V !== VIEWS[n]) sceneT = 0; name = n; V = VIEWS[n]; const turn = Math.round((S.wAz - V.az)/360)*360; S.wAz = V.az + turn; S.wEl = V.el; S.wantApart = V.apart; stopped = false; picked = null; opt.onApart?.(S.wantApart); wake(); },
+    view(n) { if (!VIEWS[n]) return; if (n !== name) sceneT = still.matches && !playing ? 2.8 : 0; name = n; V = VIEWS[n]; const turn = Math.round((S.wAz - V.az)/360)*360; S.wAz = V.az + turn; S.wEl = V.el; S.wantApart = V.apart; stopped = false; picked = null; opt.onApart?.(S.wantApart); wake(); },
     apart(x) { S.wantApart = clamp(x); wake(); }, get apartNow() { return S.wantApart; },
     stop(x) { stopped = x == null ? !stopped : x; wake(); return stopped; },
     select(p, tell) { picked = typeof p === 'string' ? byName[p] : p; if (tell) opt.onPart?.(picked && { name:picked.name, side:picked.side }); wake(); },
-    play(x) { playing = x == null ? !playing : x; wake(); return playing; }, theme(t) { theme = { ...theme, ...t }; wake(); },
+    play(x) {
+      playing = x == null ? !playing : x;
+      if (playing) wake();
+      else {
+        cancelAnimationFrame(raf); raf = 0; settleUntil = 0;
+        S.wAz = S.az; S.wEl = S.el;
+      }
+      opt.onPlay?.(playing);
+      return playing;
+    }, theme(t) { theme = { ...theme, ...t }; wake(); },
     parts: items.filter(i => !i.prop && i.side >= 0).map(i => i.name), jump(n = 240, dt = 1/60) { for (let i = 0; i < n; i++) { size(); update(dt); place(); axes(); frame(dt); } render(); readout(); }, wake };
-  size(); if (opt.view) api.view(opt.view); update(1); place(); axes(); frame(1); wake(); return api;
+  size(); if (opt.view) api.view(opt.view);
+  update(0); place(); axes(); frame(0); wake(); return api;
 }
 window.RobotAnatomy = { mount, VIEWS };
 })();

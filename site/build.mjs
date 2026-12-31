@@ -165,6 +165,7 @@ const explorer = () => `<div class="bot spots">
   </div>`;
 
 // ---------- the first robot's results ----------
+const playback = (attr, label) => `<button type="button" ${attr} aria-label="${label}" title="${label}"><svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true"><path class="pause" d="M4 3h4v14H4zm8 0h4v14h-4z"/><path class="play" d="M5 2l13 8-13 8z"/></svg></button>`;
 const film = `<figure class="film">
     <div class="screen">
       <video id="film" muted loop playsinline preload="metadata" poster="media/arm-first-pass-wide.jpg" aria-label="Two camera views of the robot arm picking up three bit strips and a screwdriver and putting them into a toolbox">
@@ -172,7 +173,7 @@ const film = `<figure class="film">
         <source src="media/arm-first-pass-wide.mp4" type="video/mp4">
       </video>
       <span class="cam a" aria-hidden="true">Overhead camera</span><span class="cam b" aria-hidden="true">Wrist camera</span>
-      <button type="button" id="play">Play</button>
+      ${playback('id="play" class="playback paused"', 'Play video')}
     </div>
     <figcaption>What my first arm sees while it works. Nobody is controlling it. November 10, 2026, shown at 3× speed.</figcaption>
   </figure>`;
@@ -230,19 +231,6 @@ writeFileSync(join(dist, "style.css"), modes(readFileSync(join(here, "style.css"
 writeFileSync(join(dist, "app.js"), readFileSync(join(here, "app.js"), "utf8"));
 writeFileSync(join(dist, "figures.css"), modes(figureCss)("n"));
 writeFileSync(join(dist, "figures.js"), figureJs);
-// The 3D drawing takes its line colors from the page.
-{
-  let js = readFileSync(join(dist, "robot3d", "anatomy.js"), "utf8");
-  for (const [from, to] of [["const OR = [.94,.376,.122]", "const OR = theme.acc || [.94,.376,.122]"], [": [.62,.72,.92];", ": theme.data || [.62,.72,.92];"],
-    ["if (w === W && h === H) return;", "if (w === W && h === H && opt.maxSamples === grain) return; grain = opt.maxSamples;"], ["let W = 0, H = 0,", "let grain, W = 0, H = 0,"],
-    // Leaves room for the text around the drawing: room is the part of the canvas the robot may fill, lift moves it up.
-    ["s = max((x1-x0)*pad/W, (y1-y0)*pad/H), g = [(x0+x1)/2, (y0+y1)/2,", "[rw, rh, lift] = opt.room || [1, 1, 0], s = max((x1-x0)*pad/(W*rw), (y1-y0)*pad/(H*rh)), g = [(x0+x1)/2, (y0+y1)/2 - lift*H*s,"]]) {
-    if (!js.includes(from)) throw new Error(`robot3d/anatomy.js changed: no "${from}"`);
-    js = js.replace(from, to);
-  }
-  writeFileSync(join(dist, "robot3d", "anatomy.js"), js);
-}
-
 // ---------- home ----------
 page("index.html", {
   title: "Mobile robot by Jaxson Bie",
@@ -315,9 +303,9 @@ const opened = (name, alt) => `<div class="opened spots"><div class="mat"><div c
 
 const part = (s) => s.replace(/ \d$/, "").replace(/^Post$/, "Posts").replace("Left arm ", "Arm ");
 const viewer = `<section class="panel putty model" id="top" data-spy="3D robot" data-viewer>
-  <div class="model-text"><h1>The robot</h1><p>Two arms on a small base with three wheels. It will find a piece of trash on the floor, pick it up and drop it in a bin.</p><p class="truth"><b>None of the base is built yet.</b> This is the 3D design, drawn from its CAD. Its numbers are calculated.</p></div>
+  <div class="model-text"><h1>The robot</h1><p>Two arms, three wheels and a camera on each wrist.</p><p class="truth"><b>CAD model.</b> The base hasn’t been built yet. All figures are estimates.</p></div>
   <div class="model-view"><div class="poster lit">${render("hero", "Render of the robot from the front corner", { eager: true })}</div><canvas tabindex="0" role="img" aria-label="Interactive 3D drawing of the robot, made from its CAD. Use the arrow keys to turn it."></canvas></div>
-  <div class="model-tools"><p class="wait" role="status">Loading the 3D robot</p><button type="button" class="btn quiet load" hidden>Load the 3D robot</button><output></output><p class="drag">Drag to turn it</p><label class="slide">Take apart <input type="range" min="0" max="100" value="0"></label><button type="button" class="btn quiet act">Pause</button></div>
+  <div class="model-tools"><p class="wait" role="status">Loading 3D model</p><button type="button" class="btn quiet load" hidden>Load the 3D robot</button><output aria-live="off"></output><p class="drag">Drag to rotate</p><label class="slide">Take apart <input type="range" min="0" max="100" value="0"></label>${playback('class="act playback"', 'Pause animation')}<button type="button" class="btn quiet stop" hidden>E-stop</button></div>
   <div class="tabs" role="group" aria-label="Choose a system">${each(systems, (s, i) => `<button type="button" data-show="${s.view}" aria-pressed="${!i}">${s.name}</button>`)}</div>
   <div class="model-card" aria-live="polite" tabindex="0" role="region" aria-label="About this view">${each(systems, (s, i) => `<div data-view="${s.view}"${i ? " hidden" : ""}><h2>${s.title}</h2><p>${s.text}</p>${s.facts ? `<dl class="facts">${swatch(s.facts)}</dl>` : `<ul>${each(s.parts, ([a, b]) => `<li><button type="button" data-part-name="${a}" aria-pressed="false"><b>${part(a)}</b><span>${b}</span></button></li>`)}</ul>`}</div>`)}</div>
 </section>`;

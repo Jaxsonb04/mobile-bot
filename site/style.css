@@ -201,8 +201,11 @@ figure.haze,.pic:not(.photo) img{background:radial-gradient(closest-side,var(--g
 .screen video{width:100%;aspect-ratio:8/3;object-fit:cover}
 .cam{position:absolute;left:16px;bottom:14px;padding:4px 12px;border-radius:16px;background:rgb(23 20 18/.8);color:var(--on-deep);font-size:15px;font-weight:550}
 .cam.b{left:calc(50% + 16px)}
-#play{position:absolute;right:14px;top:14px;height:44px;min-width:84px;padding:0 18px;border-radius:22px;background:var(--on-deep);color:#24211e;font-weight:600;text-align:center}
-#play:hover{background:var(--fog)}
+.playback{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:50%}
+.playback:hover{background:var(--veil)}
+.playback.paused .pause,.playback:not(.paused) .play{display:none}
+#play{position:absolute;right:12px;top:12px;background:rgb(23 20 18/.64);color:white}
+#play:hover{background:#171412}
 .film figcaption{margin-top:14px;color:var(--fog);font-size:16px}
 .proof{display:grid;gap:44px;margin-top:clamp(40px,5vw,72px)}
 .big{font-size:clamp(46px,5vw,72px);line-height:1;letter-spacing:-.035em;color:var(--data)}
@@ -218,10 +221,10 @@ figure.haze,.pic:not(.photo) img{background:radial-gradient(closest-side,var(--g
 .tiles{display:flex;flex-wrap:wrap;gap:6px}
 .tile{position:relative;cursor:pointer}
 .tile input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-.cells{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:46px;height:46px;padding:7px;border-radius:12px;background:var(--deep-2);transition:background-color .2s,transform .3s var(--ease)}
+.cells{pointer-events:none;display:grid;grid-template-columns:1fr 1fr;gap:4px;width:46px;height:46px;padding:7px;border-radius:12px;background:var(--deep-2);transition:background-color .2s,transform .3s var(--ease)}
 .cells i{border-radius:4px;box-shadow:inset 0 0 0 1.5px #a3978a}
 .cells .on{background:var(--data);box-shadow:none}
-.tile:hover .cells{transform:translateY(-3px)}
+.tile:hover .cells{background:#625a52}
 .tile input:checked~.cells{box-shadow:0 0 0 2px var(--deep),0 0 0 4px var(--on-deep)}
 .tile input:focus-visible~.cells{box-shadow:0 0 0 2px var(--deep),0 0 0 5px var(--data)}
 #peek{aspect-ratio:376/252;border-radius:16px;background:#171412 url(media/2026-11-12-layouts-results.jpg) no-repeat;background-size:510.64% auto}
@@ -433,22 +436,36 @@ td:first-child{width:17%}
 .model.panel{position:relative;display:grid;gap:16px;padding-block:clamp(24px,2.6vw,40px)}
 .model-text p{margin-top:12px;max-width:30em;font-size:18px;line-height:1.5}
 .model-text .truth{font-size:16px}
-.model-view{position:relative;height:min(120vw,62vh);min-height:320px;margin-inline:calc((var(--pad) - var(--gut))*-1);border-radius:var(--r);overflow:hidden}
-.model canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s;touch-action:pan-y;cursor:grab;outline-offset:-4px;border-radius:var(--r)}
+.model-view{position:relative;height:min(120vw,62vh);height:min(105vw,52svh);min-height:270px;margin-inline:calc((var(--pad) - var(--gut))*-1);border-radius:var(--r);overflow:hidden}
+.model canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s;touch-action:pan-y;cursor:grab;outline-offset:-4px;border-radius:var(--r)}
 .model canvas:active{cursor:grabbing}
 .model.live canvas{opacity:1;visibility:visible}
-.poster{position:absolute;inset:0;display:grid;place-items:center;transition:opacity .4s}
-.poster img{width:auto;height:min(110vw,58vh);max-height:100%;object-fit:contain}
+.poster{position:absolute;inset:0;display:grid;place-items:center;transition:opacity .2s}
+.poster img{width:auto;height:min(105vw,52vh);height:min(105vw,52svh);max-height:100%;object-fit:contain}
 .model.live .poster{opacity:0}
-.model-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;font-size:15px}
+.model-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:15px;min-height:44px}
+.model .tabs{gap:2px;background:none;padding:0;border-radius:0}
+.model .tabs button{border-radius:0;padding:0 12px;color:var(--soft);border-bottom:2px solid transparent}
+.model .tabs button[aria-pressed=true]{background:none!important;color:var(--ink);border-color:currentColor}
+.model .tabs button:hover{color:var(--ink);background:none}
+@media(max-width:1099px){
+  .model .model-tools output{flex-basis:100%;min-height:1.6em}
+  .model-tools .slide input{min-width:44px}
+  .model-tools .drag{display:none}
+  .model-tools .slide{flex-basis:0}
+  .model-tools{min-height:76px}
+  .model .tabs{flex-wrap:wrap;justify-content:center;column-gap:6px}
+  .model .tabs button{padding-inline:6px;font-size:14px}
+}
 .model-tools output{flex:1 1 60%;min-height:1.6em;font-weight:550;font-variant-numeric:tabular-nums}
-.model:not(.live) output,.model:not(.live) .drag,.model:not(.live) .slide,.model:not(.live) .act,html:not(.js) .model-tools,html:not(.js) .model .tabs{display:none}
+.model:not(.live) output,.model:not(.live) .drag,.model:not(.live) .slide,.model:not(.live) .act,.model:not(.live) .stop,html:not(.js) .model-tools,html:not(.js) .model .tabs{display:none}
 .model .wait{flex:1 1 200px}
 .model.live .wait{display:none}
 .slide{display:flex;align-items:center;gap:12px;flex:1 1 190px;font-weight:550}
-.slide input{flex:1;height:44px;accent-color:var(--ink);cursor:pointer}
+.slide input{flex:1;width:0;height:44px;accent-color:var(--ink);cursor:pointer}
 .drag{color:var(--soft)}
 .model-tools .btn{height:44px;font-size:15px}
+.model-tools .stop{width:80px;padding:0;justify-content:center}
 .model-card{padding:20px 22px;border-radius:20px;background:var(--pop)}
 .model-card h2{font-size:23px;letter-spacing:-.015em;line-height:1.2}
 .model-card p{margin-top:8px;font-size:16px;line-height:1.5;color:var(--soft)}
@@ -473,7 +490,7 @@ td:first-child{width:17%}
   .model-card{grid-area:1/3/3/4;align-self:start;max-height:100%;overflow:auto;box-shadow:0 10px 34px var(--cast);background:linear-gradient(var(--pop),var(--pop)) bottom/100% 56px no-repeat local,linear-gradient(transparent,light-dark(rgb(0 0 0/.16),rgb(0 0 0/.6))) bottom/100% 28px no-repeat scroll,var(--pop)}
   .model-card .facts{display:grid;grid-template-columns:1fr 1fr;column-gap:16px;align-content:start}
   .model-tools{grid-area:3/1/4/-1}
-  .model-tools output{flex:0 0 auto}
+  .model-tools output{flex:0 1 352px}
   .drag{flex:1}
   .slide{flex:0 1 280px}
   .model .tabs{grid-area:4/1/5/-1;justify-self:center;max-width:100%}

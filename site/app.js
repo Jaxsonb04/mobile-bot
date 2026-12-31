@@ -125,9 +125,13 @@
   const film = $("#film");
   if (film) {
     const play = $("#play"), small = matchMedia("(max-width: 700px)");
-    const label = () => { play.textContent = film.paused ? "Play" : "Pause"; };
+    const label = () => {
+      play.classList.toggle("paused", film.paused);
+      play.title = film.paused ? "Play video" : "Pause video";
+      play.setAttribute("aria-label", play.title);
+    };
     film.addEventListener("play", label); film.addEventListener("pause", label);
-    let chosen = false;
+    let auto = !still.matches, visible = false;
     const go = () => { const p = film.play(); if (p) p.catch(() => {}); };
     // Some browsers ignore media on a video source, and none of them look again when the window changes.
     const fit = () => {
@@ -138,8 +142,10 @@
     };
     hear(small, fit); film.addEventListener("loadedmetadata", fit, { once: true });
     if (small.matches) film.poster = "media/arm-first-pass-stacked.jpg";
-    play.addEventListener("click", () => { chosen = true; film.paused ? go() : film.pause(); });
-    new IntersectionObserver(([x]) => { if (!chosen && !still.matches) x.isIntersecting ? go() : film.pause(); }, { threshold: .3 }).observe(film);
+    play.addEventListener("click", () => { auto = film.paused; auto ? go() : film.pause(); });
+    const sync = () => visible && auto ? go() : film.pause();
+    hear(still, () => { if (still.matches) { auto = false; sync(); } });
+    new IntersectionObserver(([x]) => { visible = x.isIntersecting; sync(); }).observe(film);
   }
 
   // Test layouts: the pictures sit in one 5 by 4 sheet of 384 x 288 px tiles.
