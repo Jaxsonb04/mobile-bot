@@ -53,7 +53,7 @@ export const model = (k, G, lib) => {
   };
   const hole = () => k.ring(M[0], M[1], RI, TOP, P, 72);
   const rotor = () => {
-    const out = [post(M[0], M[1], RO, Z, TOP - Z, { tone: "hi", crease: "lo" }, 0.8)];
+    const out = [post(M[0], M[1], RO, Z, TOP - Z, { tone: "hi", crease: "lo", inner: L(k.sideArc(M[0], M[1], RO, Z + 4, P, 48) + k.sideArc(M[0], M[1], RO, TOP - 4, P, 48), { tone: "lo" }) }, 0.8)];
     out.push(`<path class="pit" d="${hole()}"/>`);
     return out.join("");
   };
@@ -82,7 +82,7 @@ export const model = (k, G, lib) => {
   const block = (gap) => {
     const y = BY + 0.6 + gap, out = [];
     out.push(box(BX - 36, y + 1, 72, 15, 3, 8, {}, 2));
-    out.push(`<g class="wood">${box(BX - 22, y, 44, 14, 11, 40, { tone: "hi", crease: "lo" }, 1.5)}${L([-14, -7, 1, 9, 15].map((q) => k.segment([BX + q, y + 14, 12], [BX + q + 1.5, y + 14, 50.5], P)).join(""), { tone: "faint" })}</g>`);
+    out.push(`<g class="wood">${box(BX - 22, y, 44, 14, 11, 40, { tone: "hi", crease: "lo" }, 1.5)}${L([-14, -7, 1, 9, 15].map((q) => k.segment([BX + q, y + 14, 11], [BX + q + 1.5, y + 14, 51], P)).join(""), { tone: "faint" })}</g>`);
     out.push(L(k.planOutline({ x: BX - 19, y: y + 3, w: 38, d: 8, r: 1 }, 51, P, 3), { tone: "faint" }));
     return out.join("");
   };

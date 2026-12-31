@@ -46,7 +46,7 @@ export const model = (k, G, lib) => {
   const tool = (z, dx, lift) => {
     const y = z + lift, x = C[0] + dx, out = [];
     out.push(box(x - 26, -16, 52, 32, y, 9, { tone: "hi", crease: "lo" }, 6, 0.8), L(k.planOutline({ x: x - 22, y: -12, w: 44, d: 24, r: 4 }, y + 9, P), { tone: "faint" }));
-    out.push(post(x, 0, 11, y + 9, 5, {}, 0.5), post(x, 0, 7, y + 14, 22, { crease: "none" }), L([18, 21, 24, 27, 30].map((q) => k.sideArc(x, 0, 7, y + q, P)).join(""), { tone: "lo" }), post(x, 0, 13, y + 36, 14, { tone: "mid" }, 0.8), L(k.knurl(x, 0, 13, y + 38, y + 48, 40, P), { tone: "lo" }));
+    out.push(post(x, 0, 11, y + 9, 5, {}, 0.5), post(x, 0, 7, y + 14, 22, { crease: "none" }), L([18, 21, 24, 27, 30].map((q) => k.sideArc(x, 0, 7, y + q, P)).join(""), { tone: "lo" }), post(x, 0, 13, y + 36, 14, { tone: "mid" }, 0.8), L(k.sideArc(x, 0, 13, y + 38, P) + k.sideArc(x, 0, 13, y + 48, P) + k.knurl(x, 0, 13, y + 38, y + 48, 40, P), { tone: "lo" }));
     out.push(box(x - 5, -52, 10, 46, y + 40, 6, {}, 1.5));
     return out.join("");
   };

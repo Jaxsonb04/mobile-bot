@@ -33,7 +33,7 @@ export const model = (k, G, lib) => {
     out.push(L([[-20, -8], [20, -8]].map(([u, w]) => k.segment(top, p3(a + u, b + w, low + 4), P)).join(""), { tone: "mid" }));
     out.push(post(x, y, 24, low, 4, { tone: "hi", crease: "lo" }, 0.6), L(k.ring(x, y, 20.5, low + 4, P), { tone: "faint" }));
     for (let i = 0; i < stack; i++) out.push(`<g class="${cls}">${post(x, y, 13, low + 4 + i * 4.2, 4, { tone: "hi", crease: "lo" }, 0.3)}</g>`);
-    out.push(L(k.segment(top, p3(a, b + 21, low + 4), P), { tone: "mid" }), D([at(top)], { size: 2, tone: "hi" }));
+    out.push(L(k.segment(top, p3(a, b + 21, low + 4), P), { tone: "mid" }), D([at(top)], { size: 2, tone: "hi" }), D([p3(a - 20, b - 8, low + 4), p3(a + 20, b - 8, low + 4), p3(a, b + 21, low + 4)].map(at), { size: 1.2, tone: "hi" }));
     return out.join("");
   };
   const spot = (i, j) => { const o = -29 + j * 19.4; return i ? [TR[1][0], TR[1][1] - o] : [TR[0][0] - o, TR[0][1]]; };
