@@ -82,22 +82,25 @@ const intro = (title, text) => `<section class="band intro"><h1>${title}</h1><p>
 
 // ---------- pieces ----------
 const timeline = () => {
-  const start = day("2026-10-01"), end = day("2028-08-01"), span = end - start;
+  const start = day("2026-10-01"), end = day("2028-10-15"), span = end - start;
   const pct = (d) => ((d - start) / span) * 100;
   const next = (iso) => new Date(day(iso).getTime() + 864e5);
+  const ends = [];
   const bars = each(c.timeline, (t) => {
+    let lane = ends.findIndex((e) => e < day(t.from)); if (lane < 0) lane = ends.length; ends[lane] = day(t.to);
     const l = pct(day(t.from)), w = pct(next(t.to)) - l;
-    return `<li data-state="${t.state}" style="--l:${l.toFixed(3)}%;--w:${w.toFixed(3)}%"><a href="${t.href}"><b>${t.name}</b><span>${range(t.from, t.to)}</span></a></li>`;
+    return `<li data-state="${t.state}" style="--l:${l.toFixed(3)}%;--w:${w.toFixed(3)}%;--r:${lane}"><a href="${t.href}"><b>${t.name}</b><span>${range(t.from, t.to)}</span></a></li>`;
   });
-  const years = each([["2026-10-01", "Oct 2026"], ["2027-01-01", "Jan 2027"], ["2027-07-01", "Jul 2027"], ["2028-01-01", "Jan 2028"]],
+  const years = each([["2026-10-01", "Oct 2026"], ["2027-01-01", "Jan 2027"], ["2027-07-01", "Jul 2027"], ["2028-01-01", "Jan 2028"], ["2028-07-01", "Jul 2028"]],
     ([d, label]) => `<i style="--l:${pct(day(d)).toFixed(3)}%">${label}</i>`);
-  return `<section class="band track" aria-label="Project timeline">
+  return `<section class="band track" style="--rows:${ends.length}" aria-label="Project timeline">
   <div class="ruler" aria-hidden="true">${years}</div>
   <ol>${bars}</ol>
-  <p class="here" style="--l:${pct(day(site.asOf)).toFixed(3)}%"><span>Design approved, ${long(site.asOf)}</span></p>
+  <p class="here" style="--l:${pct(day(site.asOf)).toFixed(3)}%"><span>First design done, ${long(site.asOf)}</span></p>
 </section>`;
 };
 
+const work = (p) => { const span = Math.round((day(p.to) - day(p.from)) / 6048e5); return span > p.weeks + 1 ? `about ${p.weeks} weeks of work` : `${p.weeks} weeks`; };
 const testList = (p) => `<ul class="tests">${each(p.tests, (t) => `<li data-met="${Boolean(t.met)}"><span class="vh">${t.met ? "Met: " : "Not met yet: "}</span>${t.t}</li>`)}</ul>`;
 
 const zones = () => `<div class="zones">${each(c.arm.zones, ([name, got, of, note]) => `<div class="zone"><p><b>${name}</b><span>${got} of ${of}</span></p><div class="bar"><i style="width:${(got / of) * 100}%"></i></div>${note ? `<small>${note}</small>` : ""}</div>`)}</div>`;
@@ -169,29 +172,29 @@ writeFileSync(join(dist, "figures.js"), figureJs);
 
 page("index.html", {
   title: "Mobile robot by Jaxson Bie",
-  description: "A small mobile robot that drives to a tool, picks it up and puts it away, designed and built from the motor up. The design, the roadmap, and what I find along the way.",
+  description: "A small mobile robot that picks up trash from the floor and drops it in a bin, designed and built from the motor up. The design, the roadmap, and what I find along the way.",
   body: `
 <section class="band hero">
   <div class="lead">
     <h1>A mobile robot, built from the motor up</h1>
-    <p>I built a robot arm that puts tools away on its own, as far as it can reach. This is the robot that will take two of them across the room. I'm building its electronics, its control code and the training system that teaches it.</p>
+    <p>I built a robot arm that puts tools away on its own, as far as it can reach. This is the robot that will put two of them on wheels, to pick up trash from the floor. I'm building its electronics, its control code and the training system that teaches it.</p>
     <p class="go"><a href="robot.html">See inside the robot</a><a href="roadmap.html">Read the roadmap</a></p>
   </div>
   <figure>${render("hero", "Render of the robot: a white six-sided body on three omni wheels, two jointed arms at the front, and a camera head on a thin neck", ' fetchpriority="high"')}
-  <figcaption>A render of the approved design. The base isn't built yet.</figcaption></figure>
+  <figcaption>A render of the first design. The arm mounts are changing to reach the floor, and the base isn't built yet.</figcaption></figure>
 </section>
 ${timeline()}
 <section class="band split job-band">
   <div>
     <h2>What it will do</h2>
     <ol class="job">
-      <li><b>Drive</b><span>Find its way to a low bench, 30 cm high.</span></li>
-      <li><b>Pick up</b><span>Grasp a tool with either arm, feeling for contact and slip.</span></li>
-      <li><b>Carry</b><span>Fold its arms and drive back across the room without dropping it.</span></li>
-      <li><b>Put away</b><span>Place it in the toolbox, then go back for the next one.</span></li>
+      <li><b>Drive</b><span>Find its way to a piece of trash on the floor.</span></li>
+      <li><b>Pick up</b><span>Grasp it with either arm, feeling for contact and slip.</span></li>
+      <li><b>Carry</b><span>Fold its arms and drive to the trash bin without dropping it.</span></li>
+      <li><b>Drop it in</b><span>Let go over the bin, then go back for the next piece.</span></li>
     </ol>
   </div>
-  <figure>${render("bench", "Render of the robot at a low wooden bench, both arms reaching over the edge toward a screwdriver", lazy)}</figure>
+  <figure>${render("front", "Render of the robot with its covers off, showing the decks, electronics and wheels", lazy)}</figure>
 </section>
 <section class="band split fill">
   <h2>Where it stands</h2>
@@ -204,7 +207,7 @@ ${timeline()}
   </div>
 </section>
 <section class="band">
-  <div class="split"><h2>Six phases, each with tests to pass</h2><p class="prose">The tests are written before the work starts. A phase ends when they pass, not when the date arrives. The first four build the robot. The last two make it better at its job. <a href="roadmap.html">Read the roadmap</a></p></div>
+  <div class="split"><h2>Six phases, each with tests to pass</h2><p class="prose">The tests are written before the work starts. A phase ends when they pass, not when the date arrives. Building the base, designing its electronics and scaling the training overlap through 2027. The arms and the real job come last. <a href="roadmap.html">Read the roadmap</a></p></div>
   <ol class="stages">${each(phases, (p) => `<li><a href="roadmap.html#phase-${p.id}">${p.id < 5 ? render(`stage-${p.id}`, "", lazy) : ""}<b>${p.name}</b><span>${p.goal}</span><small>${range(p.from, p.to)}</small></a></li>`)}</ol>
 </section>
 <section class="band dark">
@@ -225,7 +228,7 @@ ${timeline()}
 <section class="band split">
   <h2>What I've found so far</h2>
   <div>
-    <div class="cols three teasers">${each(["design-check", "tipping", "startup-theory"].map((id) => c.findings.find((f) => f.id === id)), (f) => `<a href="findings.html#${f.id}"><b>${f.title}</b><span>${f.after}</span></a>`)}</div>
+    <div class="cols three teasers">${each(["floor-reach", "design-check", "startup-theory"].map((id) => c.findings.find((f) => f.id === id)), (f) => `<a href="findings.html#${f.id}"><b>${f.title}</b><span>${f.after}</span></a>`)}</div>
     <p><a href="findings.html">All ${c.findings.length} findings</a></p>
   </div>
 </section>
@@ -237,10 +240,10 @@ ${timeline()}
 
 page("robot.html", {
   title: "The robot",
-  description: "The approved design: two arms on a three-wheeled base, a 24 V power system, a PLC, a LiDAR and a Raspberry Pi running ROS 2. What each part does and which ones I make myself.",
+  description: "The first design: two arms on a three-wheeled base, a 24 V power system, a PLC, a LiDAR and a Raspberry Pi running ROS 2. What each part does and which ones I make myself.",
   figs: true,
   body: `
-${intro("The robot", "Two arms on a small base with three wheels. It drives to a low bench, picks up a tool, and brings it back to the toolbox. These are renders of the approved design. None of the base is built yet.")}
+${intro("The robot", "Two arms on a small base with three wheels. It finds a piece of trash on the floor, picks it up and drops it in a bin. These are renders of the first design, drawn for a low bench. The arm mounts are changing so it can reach the floor, and none of the base is built yet.")}
 <section class="band fill">
   <div class="split"><h2>How every part works</h2><p class="prose">Every shape comes from the robot's CAD. Pick a system to see how it works, drag to turn the robot, or slide it apart. The colored routes show what connects to what, not where the wires run.</p></div>
   ${viewer()}
@@ -296,10 +299,10 @@ page("roadmap.html", {
   description: "Six phases from one motor on a bench to a robot that learns from its own runs, each with its goal, what gets built, and the tests that end it.",
   figs: true,
   body: `
-${intro("Roadmap", `Six phases take the robot from one motor on a bench to a two-week trial with someone else using it. Each phase has a goal, a build, and tests that decide when it is finished. So far, ${met} of ${tests.length} tests are met. Phase 1 is planned to start on ${long(phases[0].from)}.`)}
+${intro("Roadmap", `Six phases take the robot from one motor on a bench to a two-week trial with someone else using it. Phases 2, 3 and 5 overlap, because the parts are bought a few at a time and the training work doesn't need the arms. Each phase has a goal, a build, and tests that decide when it is finished. So far, ${met} of ${tests.length} tests are met. Phase 1 is planned to start on ${long(phases[0].from)}.`)}
 ${timeline()}
 ${each(phases, (p) => `<section class="band split phase" id="phase-${p.id}">
-  <div class="side"><h2>${p.name}</h2><p class="when">Phase ${p.id}<br>${range(p.from, p.to)}<br>${p.weeks} weeks, ${p.state === "planned" ? "not started" : p.state === "now" ? "in progress" : "finished"}</p>${p.id < 5 ? render(`stage-${p.id}`, ["Render of one wheel and its motor, with the rest of the robot faded", "Render of the wheeled base with its decks, LiDAR and electronics, with the arms faded", "Render of the base with the touch fingertips added, with the arms faded", "Render of the whole robot"][p.id - 1], lazy) : ""}</div>
+  <div class="side"><h2>${p.name}</h2><p class="when">Phase ${p.id}<br>${range(p.from, p.to)}<br>${work(p)}, ${p.state === "planned" ? "not started" : p.state === "now" ? "in progress" : "finished"}</p>${p.id < 5 ? render(`stage-${p.id}`, ["Render of one wheel and its motor, with the rest of the robot faded", "Render of the wheeled base with its decks, LiDAR and electronics, with the arms faded", "Render of the base with the touch fingertips added, with the arms faded", "Render of the whole robot"][p.id - 1], lazy) : ""}</div>
   <div>
     <p class="goal">${p.goal}</p>
     ${figures[p.id] ?? ""}
@@ -309,7 +312,7 @@ ${each(phases, (p) => `<section class="band split phase" id="phase-${p.id}">
   </div>
 </section>`)}
 <section class="band split" id="version-2">
-  <h2>Version 2, January to July 2028</h2>
+  <h2>Version 2, April to October 2028</h2>
   <dl class="open">${each(c.version2, ([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`)}</dl>
 </section>
 <section class="band fill">
@@ -389,7 +392,7 @@ Status as of ${long(site.asOf)}: **${met} of ${tests.length} pass tests met.** $
 
 ${phases.map((p) => `## Phase ${p.id}: ${p.name}
 
-${range(p.from, p.to)} · ${p.weeks} weeks
+${range(p.from, p.to)} · ${work(p)}
 
 **${p.goal}**
 
@@ -401,7 +404,7 @@ Finished when:
 
 ${p.tests.map((t) => `- [${t.met ? "x" : " "}] ${t.t}`).join("\n")}
 `).join("\n")}
-## Version 2, January to July 2028
+## Version 2, April to October 2028
 
 ${c.version2.map(([a, b]) => `- **${a}:** ${b}`).join("\n")}
 
@@ -426,9 +429,9 @@ writeFileSync(join(root, "docs", "robot.md"), `${gen}# The planned robot
 
 <img src="../media/robot.jpg" width="420" alt="Render of the robot: a white six-sided body on three omni wheels, two jointed arms at the front, and a camera head on a thin neck">
 
-Two arms on a small base with three wheels. It drives to a low bench, picks up a tool, and brings it back to the toolbox. The arms keep the joint layout and servos of the SO-101 from the [first project](https://github.com/Jaxsonb04/so101-pi05), in printed bodies of my own.
+Two arms on a small base with three wheels. It finds a piece of trash on the floor, picks it up and drops it in a bin. The arms keep the joint layout and servos of the SO-101 from the [first project](https://github.com/Jaxsonb04/so101-pi05), in printed bodies of my own.
 
-This is the approved design as of ${long(site.asOf)}. The picture is a render, and none of the base is built. The CAD source and measurements are in [hardware/cad](../hardware/cad).
+This is the first design, as of ${long(site.asOf)}. It was drawn for a low bench, and the arm mounts are changing so the arms can reach the floor. The picture is a render, and none of the base is built. The CAD source and measurements are in [hardware/cad](../hardware/cad).
 
 ## At a glance
 

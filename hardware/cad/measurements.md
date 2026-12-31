@@ -1,6 +1,6 @@
 # Robot measurements, version 1 with two arms
 
-Checked December 30, 2026 (Pacific). All sizes in mm. The design is approved. Nothing has been built or measured by hand yet.
+Checked December 30, 2026 (Pacific). All sizes in mm. This is the first design, drawn for a 300 mm bench. The robot now picks up trash from the floor, so the arm mounts and the reach numbers below will change. Nothing has been built or measured by hand yet.
 
 ## Whole robot
 

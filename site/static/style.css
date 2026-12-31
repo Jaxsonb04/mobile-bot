@@ -87,15 +87,15 @@ figcaption{margin-top:8px;font-size:15px;color:var(--soft)}
 @media(min-width:1000px){
   .ruler{display:block;position:relative;height:30px;font-size:15px;color:#b8b0aa}
   .ruler i{position:absolute;left:var(--l);font-style:normal;padding-left:8px;border-left:1px solid #857b74;height:30px;line-height:18px;white-space:nowrap}
-  .track ol{position:relative;height:118px}
-  .track li{position:absolute;left:var(--l);width:calc(var(--w) - 3px);min-width:9px;border:0;top:0}
+  .track ol{position:relative;height:calc(var(--rows,1)*76px + 42px)}
+  .track li{position:absolute;left:var(--l);width:calc(var(--w) - 3px);min-width:9px;border:0;top:calc(var(--r,0)*76px)}
   .track li a{display:block;padding:0}
   .track li a::before{display:block;width:100%;height:34px;margin-bottom:8px}
   .track li b{display:block;line-height:1.2;font-size:16px}
   .track li span{display:none}
   .track li[data-state=now] b{position:absolute;white-space:nowrap;top:42px;left:0;display:none}
   .here{position:relative;margin:0;height:26px}
-  .here::before{content:"";position:absolute;left:calc(var(--l) + 4px);bottom:24px;height:88px;border-left:2px solid var(--on-black)}
+  .here::before{content:"";position:absolute;left:calc(var(--l) + 4px);bottom:24px;height:calc(var(--rows,1)*76px + 12px);border-left:2px solid var(--on-black)}
   .here span{position:absolute;left:var(--l);bottom:0;color:var(--on-black);font-size:16px;font-weight:600;white-space:nowrap}
 }
 

@@ -4,6 +4,14 @@
 
 What I expected, what I found and what changed, newest first.
 
+## The arms stop 10 cm above the floor
+
+December 30, 2026 · Mobile robot
+
+- **Expected:** The robot was designed to pick tools off a 30 cm bench, with its shoulders level with the bench top.
+- **Found:** Its job is now picking up trash from the floor. By calculation, the fingertips of the first design stop about 10 cm above it.
+- **Changed:** The arm mounts are being redesigned to sit lower, lean forward, or both. Nothing had been printed or bought for the arms, so the change costs drawing time only.
+
 ## The finished drawing still had parts that didn't fit
 
 December 30, 2026 · Mobile robot
@@ -34,7 +42,7 @@ December 30, 2026 · Mobile robot
 
 - **Expected:** The LiDAR finds everything the robot could hit.
 - **Found:** It scans one flat slice, 158 mm above the floor. The bench top is at 300 mm, so the scan passes underneath and sees only the legs.
-- **Changed:** The body gets a second bumper at bench height, and the area under the bench will be marked on the map as somewhere not to drive.
+- **Changed:** The body gets a second bumper at bench height, and the area under the bench was to be marked on the map as somewhere not to drive. The bench is gone from the job now, but the same blind spot covers trash lying on the floor, so the cameras have to find it.
 
 ## The first plan needed 930 hours, and the year has 612
 
@@ -42,7 +50,7 @@ December 29, 2026 · Mobile robot
 
 - **Expected:** One year of work, with every custom part included.
 - **Found:** Adding up my estimate for each task came to about 930 hours. At 12 hours a week, 51 weeks gives 612.
-- **Changed:** Split into two versions. Version 1 is a complete robot. The extra builds moved to a second version in 2028, and nothing was deleted. Adding the second arm later moved the end of version 1 from December to January 2028.
+- **Changed:** Split into two versions. Version 1 is a complete robot. The extra builds moved to a second version in 2028, and nothing was deleted. Adding the second arm later moved the end of version 1 from December to January 2028, and spreading out the parts moved it to March.
 
 ## The arm can't reach a normal table
 
@@ -50,7 +58,7 @@ December 29, 2026 · Mobile robot
 
 - **Expected:** Pick tools off a desk, as the fixed arm does.
 - **Found:** The arm sits on a small, low base. A normal table top is out of its reach.
-- **Changed:** The job now uses a bench about 30 cm high, and the shoulders were later placed level with it.
+- **Changed:** The job now uses a bench about 30 cm high, and the shoulders were later placed level with it. The job has since moved to the floor, which brings its own reach problem.
 
 ## A 24 V battery isn't always 24 V
 

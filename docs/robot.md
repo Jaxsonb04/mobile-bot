@@ -4,23 +4,22 @@
 
 <img src="../media/robot.jpg" width="420" alt="Render of the robot: a white six-sided body on three omni wheels, two jointed arms at the front, and a camera head on a thin neck">
 
-Two arms on a small base with three wheels. It drives to a low bench, picks up a tool, and brings it back to the toolbox. The arms keep the joint layout and servos of the SO-101 from the [first project](https://github.com/Jaxsonb04/so101-pi05), in printed bodies of my own.
+Two arms on a small base with three wheels. It finds a piece of trash on the floor, picks it up and drops it in a bin. The arms keep the joint layout and servos of the SO-101 from the [first project](https://github.com/Jaxsonb04/so101-pi05), in printed bodies of my own.
 
-This is the approved design as of December 30, 2026. The picture is a render, and none of the base is built. The CAD source and measurements are in [hardware/cad](../hardware/cad).
+This is the first design, as of December 30, 2026. It was drawn for a low bench, and the arm mounts are changing so the arms can reach the floor. The picture is a render, and none of the base is built. The CAD source and measurements are in [hardware/cad](../hardware/cad).
 
 ## At a glance
 
 | | |
 | --- | --- |
-| **Job** | Drive to a low bench, pick up a tool, drive to the toolbox, drop it in |
-| **Size** | 388 mm wide, 345 mm long, 671 mm tall (from the 3D design, not yet measured) |
+| **Job** | Find a piece of trash on the floor, pick it up, drive to a trash bin, drop it in |
+| **Size** | 388 mm wide, 345 mm long, 671 mm tall in the first design (from the 3D design, not yet measured) |
 | **Weight** | About 10.8 kg (calculated, not yet tested) |
 | **Base** | Three 4-inch omni wheels, so it can move in any direction and turn on the spot |
 | **Wheel motors** | Three brushless actuators with the gears, encoder and driver in one unit |
 | **Top speed** | About 1.1 m/s (calculated, not yet tested) |
 | **Arms** | Two matching arms in my own printed bodies, each with five joints and a gripper. They keep the joint layout and servos of the SO-101 |
-| **Reach** | About 21 cm past the edge of the bench with one arm, 15 cm with both together (calculated, not yet tested) |
-| **Lift** | About 780 g close to the bench edge, 100 g at full reach (calculated, not yet tested) |
+| **Reach** | Being worked out again, because the arms now have to reach the floor |
 | **Power** | 24 V LiFePO4 battery, fused at the pack |
 | **Stopping** | Hard-wired E-stop that cuts the wheels and the arms, plus a PLC that can only take motor power away |
 | **Network** | CAN at 1 Mbps to the wheels |

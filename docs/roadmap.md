@@ -2,7 +2,7 @@
 
 # Roadmap
 
-Status as of December 30, 2026: **0 of 22 pass tests met.** No part of the mobile base exists yet. The pictures are renders of the 3D design, and every number about it is a target or a calculation.
+Status as of December 30, 2026: **0 of 23 pass tests met.** No part of the mobile base exists yet. The pictures are renders of the first 3D design, from before the arm mounts change, and every number about it is a target or a calculation.
 
 ## Phase 1: One wheel
 
@@ -21,7 +21,7 @@ Finished when:
 
 ## Phase 2: Rolling base
 
-Feb 22 to May 9, 2027 · 11 weeks
+Feb 22 to Oct 31, 2027 · about 11 weeks of work
 
 **Turn one wheel into a robot that drives, stops on command and knows where it is.**
 
@@ -40,7 +40,7 @@ Finished when:
 
 ## Phase 3: Own electronics
 
-May 10 to Jul 25, 2027 · 11 weeks
+Mar 1 to Nov 30, 2027 · about 11 weeks of work
 
 **Replace a bought motor board with one I designed, and give the gripper a sense of touch.**
 
@@ -56,11 +56,11 @@ Finished when:
 
 ## Phase 4: Drive and grab
 
-Jul 26 to Oct 10, 2027 · 11 weeks
+Dec 1, 2027 to Feb 13, 2028 · 11 weeks
 
-**Do the whole job once: drive, pick up a tool, drive back and put it away.**
+**Do the whole job once: drive to a piece of trash, pick it up, drive to the bin and drop it in.**
 
-- **Build:** A second arm goes together first, in my own printed body, so the working one stays whole until the new one is proven. Then both arms go on the base, with a camera on each wrist and one in the head. I record about 100 full tool runs by driving the robot myself, write the arms' forward and inverse kinematics, and calibrate the cameras.
+- **Build:** A second arm goes together first, in my own printed body, so the working one stays whole until the new one is proven. Then both arms go on the base, with a camera on each wrist and one in the head. I record about 100 full runs by driving the robot myself, with about ten kinds of clean, light trash such as paper balls, cans and cups. I write the arms' forward and inverse kinematics, and calibrate the cameras.
 - **Train:** Fine-tune π0.5 with the open openpi code. Train my own small policy with and without touch on the same data.
 - **Learn:** Arm kinematics, camera calibration, mobile teleoperation, time-synced data, serving a model over a network.
 
@@ -68,18 +68,19 @@ Finished when:
 
 - [ ] A repeatable score on 20 fixed layouts, three tries each.
 - [ ] The delay from camera to action is measured.
-- [ ] Each arm touches a point the camera picked within 2 cm, 8 times out of 10, and either one can pick up a tool.
+- [ ] Each arm touches a point the camera picked within 2 cm, 8 times out of 10, and either one can pick up a piece of trash and drop it in the bin.
+- [ ] Kinds of trash it trained on and kinds it has never seen are scored separately.
 - [ ] With both arms mounted, the E-stop cuts power to the wheels and both arms 20 times out of 20.
 - [ ] The same policy is scored with and without touch.
 
 ## Phase 5: Scale training
 
-Oct 11 to Dec 5, 2027 · 8 weeks
+Aug 1 to Nov 30, 2027 · about 8 weeks of work
 
 **Take training from one machine to several, and measure what it gains and costs.**
 
 - **Build:** The phase 3 pipeline on 1, 2 and 4 rented GPUs, then on 16 TPU chips across four machines. A job queue over two small Kubernetes clusters, with priorities, fair sharing and a controller that picks where each job runs.
-- **Train:** The training system is the project here. The robot's own data is the workload.
+- **Train:** The training system is the project here. The arm project's demonstrations are the workload, so this phase doesn't have to wait for the new arms.
 - **Learn:** Device meshes and sharding, multi-host startup, profiling, Slurm and Kubernetes, recovery from lost machines.
 
 Finished when:
@@ -90,7 +91,7 @@ Finished when:
 
 ## Phase 6: Learn from runs
 
-Dec 6, 2027 to Jan 16, 2028 · 6 weeks
+Feb 14 to Mar 26, 2028 · 6 weeks
 
 **Let the robot improve from its own attempts, and find out if it holds up with someone else using it.**
 
@@ -104,7 +105,7 @@ Finished when:
 - [ ] Ten logged sessions with the trial user.
 - [ ] A written answer from the user: signed off, or why not.
 
-## Version 2, January to July 2028
+## Version 2, April to October 2028
 
 - **A complete robot joint:** The phase 1 motor, a printed gearbox, a position sensor and my own board, tested against the bought actuator.
 - **A force-sensing finger:** Strain gauges and my own amplifier, within 5% of known weights.
@@ -113,10 +114,11 @@ Finished when:
 - **A custom kernel:** One slow operation rewritten in Pallas, JAX's kernel language, and compared with the compiler.
 - **A scheduler at scale:** My scheduler run against 1,000 simulated machines.
 - **My own position filter and map:** Compared with the ROS 2 tools they would replace.
-- **Vision models:** A tool detector and a small vision transformer, both trained in JAX.
+- **Vision models:** A trash detector, so the robot can search a room, and a small vision transformer, both trained in JAX.
 
 ## What could go wrong
 
 - **The first motor board may not work.** Phase 3 allows time for a second version. The bought board keeps the robot running until mine passes.
+- **The arms have to reach the floor.** The first design was drawn for a low bench, and its fingertips stop about 10 cm above the floor by calculation. The mounts change before any arm part is printed.
 - **Learning from its own runs may not beat the first policy.** The result still counts if the comparison is fair, so the pass test asks for the comparison and not the win.
-- **The hours are estimates.** The dates assume about 12 hours a week. The second arm already added three weeks to phase 4. I'll compare the plan with my real pace after phase 1 and move them if needed.
+- **The hours are estimates.** The dates assume about 12 hours a week, with about ten weeks of slack. Buying parts a few at a time already moved the end of version 1 to March 2028. I'll compare the plan with my real pace after phase 1 and move them if needed.

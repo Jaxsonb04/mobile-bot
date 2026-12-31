@@ -1,8 +1,8 @@
 // What the 3D drawing on the robot page says about each system. `view` is a view name in robot3d/anatomy.js,
 // and part names match the CAD.
 export const systems = [
-  { view: "robot", name: "Whole robot", title: "Reaches a bench, rolls anywhere",
-    text: "The heavy parts sit low: battery and motors in the lower body, electronics above them, arms on top. The arm bases are level with a 300 mm bench, so both arms can reach straight down onto it.",
+  { view: "robot", name: "Whole robot", title: "Two arms, rolls anywhere",
+    text: "The heavy parts sit low: battery and motors in the lower body, electronics above them, arms on top. This first design set the arm bases level with a 300 mm bench. They have to change so the arms can reach trash on the floor.",
     facts: [
       ["Size","388 × 345 × 671 mm"],
       ["Weight","about 10.8 kg, calculated"],
@@ -40,10 +40,10 @@ export const systems = [
       ["Left arm supply","Steps 24 V down to 6 V for one arm’s servos. It switches on last, after the relay has closed"],
     ] },
   { view: "map", name: "Mapping", title: "A laser that spins to find walls",
-    text: "The LiDAR sits in the open gap and measures the distance to whatever its beam hits. Those points become a map, and matching new points to the map tells the robot where it is. The beam passes under the bench top and sees only its legs, so the bench needs a no-go area on the map and a bumper at that height.",
+    text: "The LiDAR sits in the open gap and measures the distance to whatever its beam hits. Those points become a map, and matching new points to the map tells the robot where it is. It sees one flat slice 158 mm up, so it misses trash lying on the floor. The cameras have to find that.",
     parts: [
       ["LiDAR head","RPLIDAR C1. Its beam is about 158 mm above the floor"],
-      ["Upper bumper","Touches first if the robot rolls into the bench"],
+      ["Upper bumper","Touches first if the robot rolls into something at that height"],
       ["Lower bumper","Touches first for low obstacles"],
     ] },
   { view: "brain", name: "Computer", title: "Cameras in, motion out",
@@ -66,9 +66,9 @@ export const systems = [
       ["Moving finger","Closes on the object. Its pad gives grip"],
     ] },
   { view: "see", name: "Vision", title: "Three cameras watch the work",
-    text: "The head camera sees the whole bench. A small camera on each wrist sees what the fingers are about to touch, which the head camera often can’t because the hand is in the way.",
+    text: "The head camera looks down over the space in front of the robot. A small camera on each wrist sees what the fingers are about to touch, which the head camera often can’t because the hand is in the way.",
     parts: [
-      ["Head camera lens","Looks down 32° at the bench"],
+      ["Head camera lens","Looks down 32° in this first design"],
       ["Wrist camera housing","Moves with the hand, so the fingers are always in view"],
       ["Neck","Puts the head camera 0.64 m up"],
     ] },
