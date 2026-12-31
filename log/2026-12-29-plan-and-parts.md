@@ -1,5 +1,6 @@
 ---
 date: 2026-12-29
+short: Choosing a base and setting scope
 title: Choosing the robot, then cutting the plan in two
 project: Mobile robot
 ---

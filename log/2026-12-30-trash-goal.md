@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+short: Floor pickup replaces bench work
 title: A new job, picking up trash from the floor
 project: Mobile robot
 ---

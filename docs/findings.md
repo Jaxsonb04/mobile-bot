@@ -4,13 +4,13 @@
 
 What I expected, what I found and what changed, newest first.
 
-## The first design stopped 10 cm above the floor
+## Closing a 10 cm gap
 
 December 30, 2026 · Mobile robot
 
-- **Expected:** The robot was designed to pick tools off a 30 cm bench, with its shoulders level with the bench top.
-- **Found:** Its job is now picking up trash from the floor. By calculation, the fingertips of the first design stop about 10 cm above it.
-- **Changed:** The shoulders now lean 45° forward and the head camera points further down. By calculation, the hands reach the floor from 3 to 23 cm past the bumper. Nothing had been printed yet, so the change cost drawing time only.
+- **Expected:** I set the shoulders level with a 30 cm workbench.
+- **Found:** With the new floor pickup goal, the fingertips fell 10 cm short in CAD.
+- **Changed:** I tilted the shoulders 45° forward and aimed the camera lower. Calculated floor reach is 3–23 cm beyond the bumper.
 
 ## The shoulder mount would have broken
 
@@ -28,13 +28,13 @@ December 30, 2026 · Mobile robot
 - **Found:** Checking it against the makers' drawings and pages showed otherwise. Each wheel motor cut 3 mm into its bracket, the battery was 7 mm taller than its door, and the new elbow jammed when folded past about 40°.
 - **Changed:** All fixed in the CAD before printing anything. The elbow now folds to 60°, less than the original arm's 97°, so that limit goes into the software.
 
-## With both arms out, a gentle ramp could tip it
+## Why the arms fold for travel
 
 December 30, 2026 · Mobile robot
 
-- **Expected:** The battery sits low, so the robot should be steady in any pose.
-- **Found:** By calculation, reaching forward with both arms and 300 g in each hand, it could tip on a 7° slope. With the arms folded, that rises to 20°.
-- **Changed:** It drives only with its arms folded. That becomes a rule in the software.
+- **Expected:** I expected the low battery to keep the base stable.
+- **Found:** With 300 g in each extended hand, the calculated tipping angle falls from 20° to 7°.
+- **Changed:** The controller will require both arms to fold before driving.
 
 ## The E-stop left the arms running
 
@@ -124,13 +124,13 @@ November 11, 2026 · Robot arm
 - **Found:** The system log showed the wrist camera physically disconnecting 193 times in one evening. Swapping hub sockets moved nothing: the drops stayed with that camera.
 - **Changed:** Replacing the camera and cable together fixed it. The same 10-minute soak test then ran clean.
 
-## The model failed where it had no examples
+## Missed grasps on the right
 
 November 10, 2026 · Robot arm
 
-- **Expected:** 50 demonstrations looked like enough for a first model.
-- **Found:** It never solved the right side of the table. Only 8% of the demonstrations had tools there.
-- **Changed:** 103 new demonstrations raised that to 40%. The right side went from no tools to the best zone, 14 of 20.
+- **Expected:** I started with 50 demonstrations.
+- **Found:** Only 8% covered the right side. The arm missed every tool there.
+- **Changed:** After 103 more demonstrations, coverage reached 40%. The arm put away 14 of 20 tools on that side.
 
 ## Zero is the middle of the sweep
 

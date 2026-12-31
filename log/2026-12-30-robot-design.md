@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+short: Two arms on one base
 title: The design, two arms in one body
 project: Mobile robot
 ---
