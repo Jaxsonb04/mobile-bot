@@ -4,7 +4,7 @@ I built a [robot arm that puts tools away on its own](https://github.com/Jaxsonb
 
 <p align="center">
   <img src="media/robot.jpg" width="460" alt="Render of the robot: a white six-sided body on three omni wheels, two jointed arms at the front, and a camera head on a thin neck"><br>
-  <sub>A render of the first design. The arm mounts are changing to reach the floor, and the base isn't built yet.</sub>
+  <sub>A render of the first design. The shoulders will lean forward to reach the floor, and the base isn't built yet.</sub>
 </p>
 
 ## Where it stands
@@ -14,7 +14,7 @@ I built a [robot arm that puts tools away on its own](https://github.com/Jaxsonb
 | | |
 | --- | --- |
 | **Done** | Two robot arms built from parts, with one putting tools away on its own. A first design of the whole robot in 3D. A six-phase plan with measurable pass tests. |
-| **Now** | Changing the arm mounts so the arms reach the floor. Then the last open sizes: a wheel, the camera boards and the Raspberry Pi need measuring by hand, and the E-stop and motor relay need choosing. |
+| **Now** | Leaning the shoulders 45° forward, so the arms [reach the floor](hardware/cad/floor-reach.md). Then the last open sizes: a wheel, the camera boards and the Raspberry Pi need measuring by hand, and the E-stop and motor relay need choosing. |
 | **Next** | Phase 1, planned to start January 4, 2027: one brushless motor on the bench, turned by my own control code. |
 
 ## The robot
@@ -52,13 +52,13 @@ Phases 2, 3 and 5 overlap. A phase ends when its tests pass, not when the date a
 | Path | What it is |
 | --- | --- |
 | [docs/robot.md](docs/robot.md) | The planned robot, part by part |
-| [docs/roadmap.md](docs/roadmap.md) | Six phases, their goals and pass tests, then version 2 |
+| [docs/roadmap.md](docs/roadmap.md) | Six phases, their goals and pass tests, the plan month by month, then version 2 |
 | [docs/findings.md](docs/findings.md) | What I expected, what I found and what changed, including where I was wrong |
 | [log/](log/) | Dated work log |
-| [hardware/cad/](hardware/cad/) | The robot's CAD as Python (CadQuery), with STEP files and measurements |
+| [hardware/cad/](hardware/cad/) | The robot's CAD as Python (CadQuery), with STEP files, measurements and the floor-reach check |
+| [hardware/leader-arms.md](hardware/leader-arms.md) | The arm I move by hand to teach the robot, and how it's calibrated |
 | [site/](site/) | The project website. `npm i && npm run build`, then open `dist/` through a web server |
 | [hardware/phase-1-parts.md](hardware/phase-1-parts.md) | Parts for the first wheel, and the limits to respect |
-| [docs/month-by-month.png](docs/month-by-month.png) | The year on one page |
 | [docs/plan-board.excalidraw](docs/plan-board.excalidraw) | The plan as six drawings. Open it at [excalidraw.com](https://excalidraw.com) |
 
 ## Credits

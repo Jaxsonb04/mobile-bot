@@ -105,6 +105,26 @@ Finished when:
 - [ ] Ten logged sessions with the trial user.
 - [ ] A written answer from the user: signed off, or why not.
 
+## Month by month
+
+| Month | Build | Train | Done by month end |
+| --- | --- | --- | --- |
+| January 2027 | Write my own code to spin a motor | Neural network basics, homework 1 | The motor turns on my own code |
+| February | Control it over CAN, compare it with the finished actuator | Homework 1 in JAX | One wheel holds its speed within 5% and stops if the cable is pulled |
+| March | E-stop and safe motor power for one wheel | Start my JAX training pipeline | The E-stop cuts motor power 20 times out of 20 |
+| April | Drive one actuator from ROS 2 on the Pi | Save and resume, homework 3 | A killed training run resumes with matching loss |
+| May | Three actuators on one CAN bus, frame CAD, start my motor board | Four processes on my Mac, homework 2 | All three motors stop when the CAN cable is pulled |
+| June | Print the frame and hubs, assemble the base, finish the board design | Simulate the base, train PPO, first rented GPU hours | All three wheels turn the right way with the base off the floor |
+| July | Drive on a long power cable, solder my motor board | PPO on the real base, run launcher | A 2 m square ends within 10 cm of the start |
+| August | Drive on the battery, bring up my motor board | Two small clusters on my Mac, start my scheduler | 30 minutes of driving with no CAN errors, and my own board spins a motor |
+| September | LiDAR mapping, first 2 fault drills | My cluster scheduler | The robot returns to a mark within 10 cm, 9 times out of 10 |
+| October | The PLC takes over motor power, weekly health report | Finish the scheduler, dashboards and alerts | The PLC trips on every fault, and the scheduler picks the right cluster 10 times out of 10 |
+| November | Touch fingertips | 1, 2 and 4 GPUs, 16 TPU chips on 4 machines, slip detector | The fingertips detect slipping, and a four-machine run survives losing a machine |
+| December | Print and build the new arm, mount it, calibrate cameras | Arm math, auto-scorer | The new arm hits a point the camera picked within 2 cm, 8 times out of 10 |
+| January 2028 | Rebuild my current arm in its new body, record 100 trash runs, 2 more fault drills | My own small policy, with and without touch | Both arms work, and the 100 trash runs are recorded |
+| February | 3 root cause reports, collect robot runs and my corrections | Fine-tune π0.5, homework 5 | The first full score on 20 layouts |
+| March | Two-week field trial with a real user | Learn from robot runs, compare with February | My user signs off, and the case study is written |
+
 ## Version 2, April to October 2028
 
 - **A complete robot joint:** The phase 1 motor, a printed gearbox, a position sensor and my own board, tested against the bought actuator.
@@ -119,6 +139,6 @@ Finished when:
 ## What could go wrong
 
 - **The first motor board may not work.** Phase 3 allows time for a second version. The bought board keeps the robot running until mine passes.
-- **The arms have to reach the floor.** The first design was drawn for a low bench, and its fingertips stop about 10 cm above the floor by calculation. The mounts change before any arm part is printed.
+- **The arms have to reach the floor.** The first design stopped about 10 cm short, by calculation. Leaning the shoulders forward fixes that on paper. The strength of the leaning mounts and the cable path through them still have to be checked.
 - **Learning from its own runs may not beat the first policy.** The result still counts if the comparison is fair, so the pass test asks for the comparison and not the win.
 - **The hours are estimates.** The dates assume about 12 hours a week, with about ten weeks of slack. Buying parts a few at a time already moved the end of version 1 to March 2028. I'll compare the plan with my real pace after phase 1 and move them if needed.

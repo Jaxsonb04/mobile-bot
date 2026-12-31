@@ -6,7 +6,7 @@
 
 Two arms on a small base with three wheels. It finds a piece of trash on the floor, picks it up and drops it in a bin. The arms keep the joint layout and servos of the SO-101 from the [first project](https://github.com/Jaxsonb04/so101-pi05), in printed bodies of my own.
 
-This is the first design, as of December 30, 2026. It was drawn for a low bench, and the arm mounts are changing so the arms can reach the floor. The picture is a render, and none of the base is built. The CAD source and measurements are in [hardware/cad](../hardware/cad).
+This is the first design, as of December 30, 2026. It was drawn for a low bench. The shoulders will now lean forward so the arms can [reach the floor](../hardware/cad/floor-reach.md). The picture is a render, and none of the base is built. The CAD source and measurements are in [hardware/cad](../hardware/cad).
 
 ## At a glance
 
@@ -19,7 +19,7 @@ This is the first design, as of December 30, 2026. It was drawn for a low bench,
 | **Wheel motors** | Three brushless actuators with the gears, encoder and driver in one unit |
 | **Top speed** | About 1.1 m/s (calculated, not yet tested) |
 | **Arms** | Two matching arms in my own printed bodies, each with five joints and a gripper. They keep the joint layout and servos of the SO-101 |
-| **Reach** | Being worked out again, because the arms now have to reach the floor |
+| **Reach** | The first design stops about 10 cm above the floor. The new leaning shoulders are being drawn |
 | **Power** | 24 V LiFePO4 battery, fused at the pack |
 | **Stopping** | Hard-wired E-stop that cuts the wheels and the arms, plus a PLC that can only take motor power away |
 | **Network** | CAN at 1 Mbps to the wheels |

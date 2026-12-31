@@ -10,7 +10,7 @@ December 30, 2026 · Mobile robot
 
 - **Expected:** The robot was designed to pick tools off a 30 cm bench, with its shoulders level with the bench top.
 - **Found:** Its job is now picking up trash from the floor. By calculation, the fingertips of the first design stop about 10 cm above it.
-- **Changed:** The arm mounts are being redesigned to sit lower, lean forward, or both. Nothing had been printed or bought for the arms, so the change costs drawing time only.
+- **Changed:** The shoulders will lean 45° forward and the head camera will point further down. By calculation, that puts the fingertips on the floor from about 3 to 23 cm in front of the bumper. Nothing on the robot had been printed yet, so the change costs drawing time only.
 
 ## The finished drawing still had parts that didn't fit
 
@@ -59,6 +59,14 @@ December 29, 2026 · Mobile robot
 - **Expected:** Pick tools off a desk, as the fixed arm does.
 - **Found:** The arm sits on a small, low base. A normal table top is out of its reach.
 - **Changed:** The job now uses a bench about 30 cm high, and the shoulders were later placed level with it. The job has since moved to the floor, which brings its own reach problem.
+
+## Same joints, different zero
+
+December 30, 2026 · Mobile robot
+
+- **Expected:** The new arms keep the SO-101's joints and lengths, so my leader arm can drive them without changes.
+- **Found:** LeRobot puts zero at the middle of the range you sweep. The new elbow bends less than the leader's, so the two middles are 18.5° apart.
+- **Changed:** The leader keeps its design. When I calibrate, I'll match its saved range to the new arm's. This comes from the code and the design, and hasn't been tried on the arms.
 
 ## A 24 V battery isn't always 24 V
 
