@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mobile robot by Jaxson Bie</title>
+<meta name="description" content="A small mobile robot meant to pick up trash from the floor and drop it in a bin, designed and built from the motor up. The design, the roadmap, and what I find along the way.">
+<meta property="og:title" content="Mobile robot by Jaxson Bie">
+<meta property="og:description" content="A small mobile robot meant to pick up trash from the floor and drop it in a bin, designed and built from the motor up. The design, the roadmap, and what I find along the way.">
+<meta property="og:type" content="website">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#faf9f7">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/MonaSans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="brand" href="index.html">Jaxson Bie</a>
+  <nav class="pages" aria-label="Pages"><a href="index.html" aria-current="page">Home</a>
+<span class="has"><a href="robot.html" aria-describedby="n1">Robot</a><span class="tip" role="tooltip" id="n1">Every system, with a 3D model you can take apart</span></span>
+<span class="has"><a href="roadmap.html" aria-describedby="n2">Roadmap</a><span class="tip" role="tooltip" id="n2">Six phases, and the tests that end each one</span></span>
+<span class="has"><a href="findings.html" aria-describedby="n3">Findings</a><span class="tip" role="tooltip" id="n3">What I expected, what I found and what changed</span></span>
+<span class="has"><a href="log.html" aria-describedby="n4">Log</a><span class="tip" role="tooltip" id="n4">Dated notes on the work, newest first</span></span>
+<span class="has"><a href="arm.html" aria-describedby="n5">First robot</a><span class="tip" role="tooltip" id="n5">The arm that puts tools away on its own</span></span></nav>
+  <button type="button" class="here" data-pop="toc" aria-expanded="false" aria-controls="toc"><span class="vh">On this page. Now at: </span><svg class="ring" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><circle cx="10" cy="10" r="8" pathLength="100"/></svg><span id="now">Overview</span><svg class="chev" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button type="button" class="burger" data-pop="menu" aria-expanded="false" aria-controls="menu">Menu</button>
+</header>
+<nav id="toc" class="pop" aria-label="On this page"><p>On this page</p><ol><li><a href="#top">Overview</a></li>
+<li><a href="#status">Where it stands</a></li>
+<li><a href="#arm">The first robot</a></li>
+<li><a href="#job">What it will do</a></li>
+<li><a href="#features">Every feature</a></li>
+<li><a href="#roadmap">Six phases</a></li>
+<li><a href="#findings">Findings</a></li>
+<li><a href="#more">Explore</a></li></ol></nav>
+<nav id="menu" class="pop" aria-label="All pages"><ul><li><a href="index.html" aria-current="page"><b>Home</b><span>The project on one page</span></a></li>
+<li><a href="robot.html"><b>Robot</b><span>Every system, with a 3D model you can take apart</span></a></li>
+<li><a href="roadmap.html"><b>Roadmap</b><span>Six phases, and the tests that end each one</span></a></li>
+<li><a href="findings.html"><b>Findings</b><span>What I expected, what I found and what changed</span></a></li>
+<li><a href="log.html"><b>Log</b><span>Dated notes on the work, newest first</span></a></li>
+<li><a href="arm.html"><b>First robot</b><span>The arm that puts tools away on its own</span></a></li></ul></nav>
+<main id="main">
+
+<section class="hero panel putty" id="top" data-spy="Overview">
+  <div class="lead">
+    <h1>A mobile robot, built from the motor up</h1>
+    <p>I built a robot arm that puts tools away on its own, as far as it can reach. This robot will carry two, to pick up trash from the floor and drop it in a bin.</p>
+    <p class="go"><a href="robot.html" class="btn">See inside it<svg class="arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="#roadmap" class="btn quiet">Six phases</a></p>
+    <p class="truth"><b>The base isn't built yet.</b> What you see is the finished 3D design. Every feature is planned, and every number is a target or a calculation.</p>
+  </div>
+  <div class="bot spots">
+    <div class="groups" role="radiogroup" aria-label="Planned features by group"><label><input type="radio" name="group" value="0" checked><span>Senses</span></label>
+<label><input type="radio" name="group" value="1"><span>Moves</span></label>
+<label><input type="radio" name="group" value="2"><span>Thinks</span></label>
+<label><input type="radio" name="group" value="3"><span>Safety</span></label>
+<label><input type="radio" name="group" value="4"><span>Power</span></label></div>
+    <figure>
+    <div class="shot lit">
+      <picture class="st st1"><source srcset="media/dark/stage-1.webp" media="(prefers-color-scheme: dark)"><img src="media/stage-1.webp" width="900" height="1065" alt=""></picture>
+<picture class="st st2"><source srcset="media/dark/stage-2.webp" media="(prefers-color-scheme: dark)"><img src="media/stage-2.webp" width="900" height="1065" alt=""></picture>
+<picture class="st st3"><source srcset="media/dark/stage-3.webp" media="(prefers-color-scheme: dark)"><img src="media/stage-3.webp" width="900" height="1065" alt=""></picture>
+      <picture class="whole"><source srcset="media/dark/hero.webp" media="(prefers-color-scheme: dark)"><img src="media/hero.webp" width="1031" height="1220" alt="Render of the robot: a white six-sided body on three omni wheels, two jointed arms at the front, and a camera head on a thin neck" fetchpriority="high"></picture>
+      <div class="dots" aria-hidden="true"><i class="dot" data-g="0" data-f="f0" style="left:53.3%;top:6.0%"></i><i class="dot" data-g="0" data-f="f1" style="left:26.1%;top:37.6%"></i><i class="dot" data-g="0" data-f="f1" style="left:50.0%;top:40.2%"></i><i class="dot" data-g="0" data-f="f2" style="left:56.5%;top:62.4%"></i><i class="dot in" data-g="0" data-f="f3" style="left:61.0%;top:55.9%"></i><i class="dot" data-g="0" data-f="f4" style="left:37.9%;top:47.9%"></i><i class="dot" data-g="0" data-f="f4" style="left:41.7%;top:72.0%"></i><i class="dot" data-g="0" data-f="f5" style="left:23.3%;top:44.8%"></i><i class="dot in" data-g="0" data-f="f6" style="left:58.8%;top:72.5%"></i><i class="dot in" data-g="0" data-f="f6" style="left:37.9%;top:68.8%"></i><i class="dot in" data-g="0" data-f="f7" style="left:60.9%;top:48.6%"></i><i class="dot" data-g="1" data-f="f9" style="left:64.9%;top:75.6%" hidden></i><i class="dot" data-g="1" data-f="f9" style="left:29.6%;top:68.7%" hidden></i><i class="dot in" data-g="1" data-f="f10" style="left:58.8%;top:72.5%" hidden></i><i class="dot in" data-g="1" data-f="f10" style="left:37.9%;top:68.8%" hidden></i><i class="dot" data-g="1" data-f="f11" style="left:53.9%;top:36.7%" hidden></i><i class="dot" data-g="1" data-f="f11" style="left:30.2%;top:34.3%" hidden></i><i class="dot in" data-g="2" data-f="f13" style="left:51.9%;top:55.5%" hidden></i><i class="dot in" data-g="3" data-f="f19" style="left:60.9%;top:48.6%" hidden></i><i class="dot" data-g="3" data-f="f20" style="left:64.1%;top:41.0%" hidden></i><i class="dot" data-g="3" data-f="f21" style="left:64.9%;top:75.6%" hidden></i><i class="dot" data-g="3" data-f="f21" style="left:29.6%;top:68.7%" hidden></i><i class="dot" data-g="3" data-f="f22" style="left:30.2%;top:34.3%" hidden></i><i class="dot" data-g="3" data-f="f23" style="left:42.0%;top:53.1%" hidden></i><i class="dot in" data-g="4" data-f="f24" style="left:54.2%;top:65.8%" hidden></i></div>
+    </div>
+    <figcaption>A render of the design. The base isn't built yet.</figcaption>
+    </figure>
+    <div class="feats">
+      <p class="hint"><b>All planned.</b> <span class="mouse">Point at a name or a dot.</span><span class="touch">Tap a name or a dot.</span></p>
+      <ul class="rows" data-g="0" aria-label="Senses, planned"><li><button type="button" data-f="f0" aria-describedby="f0"><span>Head camera</span><small>Phase 4</small></button><div class="card" role="tooltip" id="f0"><b>Head camera</b>Looks 45° down to find trash and the bin. It sees the floor from about 13 cm past the bumper outward.<small>Planned, phase 4</small></div></li>
+<li><button type="button" data-f="f1" aria-describedby="f1"><span>Two wrist cameras</span><small>Phase 4</small></button><div class="card" role="tooltip" id="f1"><b>Two wrist cameras</b>One on each arm. They see what the fingers are about to touch.<small>Planned, phase 4</small></div></li>
+<li><button type="button" data-f="f2" aria-describedby="f2"><span>LiDAR</span><small>Phase 2</small></button><div class="card" role="tooltip" id="f2"><b>LiDAR</b>A laser scanner in the open gap. It maps the room from about 158 mm up, so it misses trash lying on the floor. The cameras have to find that.<small>Planned, phase 2</small></div></li>
+<li><button type="button" data-f="f3" aria-describedby="f3"><span>Motion sensor</span><small>Phase 2</small></button><div class="card" role="tooltip" id="f3"><b>Motion sensor</b>Feels turning and tilting between laser scans.<small>Planned, phase 2. Inside the body</small></div></li>
+<li><button type="button" data-f="f4" aria-describedby="f4"><span>Two bumpers</span><small>Phase 2</small></button><div class="card" role="tooltip" id="f4"><b>Two bumpers</b>One high, one low. They touch first if it rolls into something.<small>Planned, phase 2</small></div></li>
+<li><button type="button" data-f="f5" aria-describedby="f5"><span>Touch fingertips</span><small>Phase 3</small></button><div class="card" role="tooltip" id="f5"><b>Touch fingertips</b>Soft printed tips with magnets inside. They feel contact and slipping, on one arm first.<small>Planned, phase 3</small></div></li>
+<li><button type="button" data-f="f6" aria-describedby="f6"><span>Wheel encoders</span><small>Phase 2</small></button><div class="card" role="tooltip" id="f6"><b>Wheel encoders</b>Built into each wheel actuator.<small>Planned, phase 2. Inside the body</small></div></li>
+<li><button type="button" data-f="f7" aria-describedby="f7"><span>Power monitoring</span><small>Phase 2</small></button><div class="card" role="tooltip" id="f7"><b>Power monitoring</b>The PLC watches the battery and motor voltages.<small>Planned, phase 2. Inside the body</small></div></li>
+<li><button type="button" data-f="f8" aria-describedby="f8"><span>Force-sensing finger</span><small>Version 2</small></button><div class="card" role="tooltip" id="f8"><b>Force-sensing finger</b>Strain gauges and my own amplifier.<small>Planned, version 2, April to October 2028</small></div></li>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</ul>
+<ul class="rows" data-g="1" aria-label="Moves, planned" hidden>
+
+
+
+
+
+
+
+
+<li><button type="button" data-f="f9" aria-describedby="f9"><span>Three omni wheels</span><small>Phase 2</small></button><div class="card" role="tooltip" id="f9"><b>Three omni wheels</b>It can drive in any direction and turn on the spot.<small>Planned, phase 2</small></div></li>
+<li><button type="button" data-f="f10" aria-describedby="f10"><span>Three wheel actuators</span><small>Phase 2</small></button><div class="card" role="tooltip" id="f10"><b>Three wheel actuators</b>Brushless motor, gears, encoder and driver in one unit.<small>Planned, phase 2. Inside the body</small></div></li>
+<li><button type="button" data-f="f11" aria-describedby="f11"><span>Two arms</span><small>Phase 4</small></button><div class="card" role="tooltip" id="f11"><b>Two arms</b>Five joints and a gripper each, in my own printed bodies. The shoulders lean 45° forward, so the hands reach the floor.<small>Planned, phase 4</small></div></li>
+<li><button type="button" data-f="f12" aria-describedby="f12"><span>My own motor controller</span><small>Phase 3</small></button><div class="card" role="tooltip" id="f12"><b>My own motor controller</b>A board I design and build, then test against the bought one.<small>Planned, phase 3</small></div></li>
+
+
+
+
+
+
+
+
+
+
+
+</ul>
+<ul class="rows" data-g="2" aria-label="Thinks, planned" hidden>
+
+
+
+
+
+
+
+
+
+
+
+
+<li><button type="button" data-f="f13" aria-describedby="f13"><span>Raspberry Pi 5</span><small>Phase 2</small></button><div class="card" role="tooltip" id="f13"><b>Raspberry Pi 5</b>Runs ROS 2 and sends the wheels 50 targets a second.<small>Planned, phase 2. Inside the body</small></div></li>
+<li><button type="button" data-f="f14" aria-describedby="f14"><span>Mapping and navigation</span><small>Phase 2</small></button><div class="card" role="tooltip" id="f14"><b>Mapping and navigation</b>Maps a room and finds its way back.<small>Planned, phase 2. Software</small></div></li>
+<li><button type="button" data-f="f15" aria-describedby="f15"><span>Camera calibration</span><small>Phase 4</small></button><div class="card" role="tooltip" id="f15"><b>Camera calibration</b>With tag tracking, it turns what the cameras see into points the arms can reach.<small>Planned, phase 4. Software</small></div></li>
+<li><button type="button" data-f="f16" aria-describedby="f16"><span>Learns from demonstrations</span><small>Phase 4</small></button><div class="card" role="tooltip" id="f16"><b>Learns from demonstrations</b>I drive it, it records, and a robot model learns the job.<small>Planned, phase 4. Software</small></div></li>
+<li><button type="button" data-f="f17" aria-describedby="f17"><span>Learns from its own runs</span><small>Phase 6</small></button><div class="card" role="tooltip" id="f17"><b>Learns from its own runs</b>It improves from its own attempts.<small>Planned, phase 6. Software</small></div></li>
+
+
+
+
+
+
+</ul>
+<ul class="rows" data-g="3" aria-label="Safety, planned" hidden>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<li><button type="button" data-f="f18" aria-describedby="f18"><span>E⁠-⁠stop</span><small>Phase 2</small></button><div class="card" role="tooltip" id="f18"><b>E⁠-⁠stop</b>Cuts the wheels and arms directly, with no software in between.<small>Planned, phase 2</small></div></li>
+<li><button type="button" data-f="f19" aria-describedby="f19"><span>PLC</span><small>Phase 2</small></button><div class="card" role="tooltip" id="f19"><b>PLC</b>A small industrial controller that can only take motor power away.<small>Planned, phase 2. Inside the body</small></div></li>
+<li><button type="button" data-f="f20" aria-describedby="f20"><span>Start and reset buttons</span><small>Phase 2</small></button><div class="card" role="tooltip" id="f20"><b>Start and reset buttons</b>After a fault, motor power stays off until someone presses reset.<small>Planned, phase 2</small></div></li>
+<li><button type="button" data-f="f21" aria-describedby="f21"><span>Wheels stop on silence</span><small>Phase 2</small></button><div class="card" role="tooltip" id="f21"><b>Wheels stop on silence</b>If commands stop arriving, each wheel stops itself.<small>Planned, phase 2</small></div></li>
+<li><button type="button" data-f="f22" aria-describedby="f22"><span>Arms folded to drive</span><small>Phase 4</small></button><div class="card" role="tooltip" id="f22"><b>Arms folded to drive</b>It could tip on a 7° slope with both arms out and loaded, and on 20° with them folded. Both are calculated.<small>Planned, phase 4</small></div></li>
+<li><button type="button" data-f="f23" aria-describedby="f23"><span>Status light and buzzer</span><small>Phase 2</small></button><div class="card" role="tooltip" id="f23"><b>Status light and buzzer</b>Planned for the base. The light sits in the front slot.<small>Planned, phase 2</small></div></li>
+</ul>
+<ul class="rows" data-g="4" aria-label="Power, planned" hidden>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<li><button type="button" data-f="f24" aria-describedby="f24"><span>24 V LiFePO4 battery</span><small>Phase 2</small></button><div class="card" role="tooltip" id="f24"><b>24 V LiFePO4 battery</b>Sits low in the base, slides out through a side door, and is fused at the pack.<small>Planned, phase 2. Inside the body</small></div></li></ul>
+      <p class="key"><i class="dot"></i>On the outside <i class="dot in"></i>Inside the body</p>
+      <p><a href="#features">Read all 25 as a list</a></p>
+    </div>
+  </div>
+</section>
+<section class="wrap status" id="status" data-spy="Where it stands" data-now="Status">
+  <h2>Where it stands</h2>
+  <ol class="rail"><li data-state="done"><h3>Done</h3><p><b>Two robot arms, built from parts</b>One learned to put tools away on its own. Its servos will move into this robot.</p>
+<p><b>A 3D design that reaches the floor</b>Every part is placed, and the main sizes are checked against the makers' drawings and pages. The shoulders now lean 45° forward, and a simulated arm picks up an empty can and drops it in a bin.</p>
+<p><b>A plan with pass tests</b>Six phases, each with measurable tests written before the work starts.</p></li>
+<li data-state="now"><h3>Now</h3><p><b>The last open sizes</b>A wheel, the camera boards and the Raspberry Pi still need measuring by hand, and the E⁠-⁠stop and motor relay need choosing.</p></li>
+<li data-state="next"><h3>Next</h3><p><b>One wheel on the bench</b>Phase 1 is planned to start January 4, 2027: one brushless motor, turned by my own control code.</p></li></ol>
+</section>
+<section class="panel deep" id="arm" data-spy="The first robot" data-now="First robot">
+  <div class="head"><h2>What the first robot proved</h2><p>In six weeks I built two arms from parts, recorded 153 demonstrations, and fine-tuned <span class="has"><button type="button" class="term" aria-describedby="t1">π0.5</button><span class="tip" role="tooltip" id="t1">An open robot model, made by Physical Intelligence.</span></span> to put a set of tools into a box.</p></div>
+  <figure class="film">
+    <div class="screen">
+      <video id="film" muted loop playsinline preload="metadata" poster="media/arm-first-pass-wide.jpg" aria-label="Two camera views of the robot arm picking up three bit strips and a screwdriver and putting them into a toolbox">
+        <source src="media/arm-first-pass-stacked.mp4" type="video/mp4" media="(max-width: 700px)">
+        <source src="media/arm-first-pass-wide.mp4" type="video/mp4">
+      </video>
+      <span class="cam a" aria-hidden="true">Overhead camera</span><span class="cam b" aria-hidden="true">Wrist camera</span>
+      <button type="button" id="play">Play</button>
+    </div>
+    <figcaption>What my first arm sees while it works. Nobody is controlling it. November 10, 2026, shown at 3× speed.</figcaption>
+  </figure>
+  <div class="proof">
+    <div class="score">
+      <p class="big">42 of 80</p>
+      <p>tools put away by the final model on a fixed 20-layout test.</p>
+      <p>The first model never solved the right side of the table. Only 8% of its examples were there. After I recorded more, that side became its best.</p>
+      <p><a href="arm.html" class="more">How the arm was built and tested<svg class="arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></p>
+    </div>
+    <fieldset class="zones"><legend>Every layout in the test. <span class="mouse">Point at one</span><span class="touch">Tap one</span> to see it.</legend><div class="zone"><p><b>Left and front</b><span>10 of 20</span></p><div class="tiles"><label class="tile"><input type="radio" name="layout" value="1" data-got="2" data-zone="Left and front"><span class="vh">Layout 1, 2 of 4 tools put away</span><span class="cells" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i></span></label>
+<label class="tile"><input type="radio" name="layout" value="2" data-got="4" data-zone="Left and front"><span class="vh">Layout 2, 4 of 4 tools put away</span><span class="cells" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></label>
+<label class="tile"><input type="radio" name="layout" value="3" data-got="2" data-zone="Left and front"><span class="vh">Layout 3, 2 of 4 tools put away</span><span class="cells" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i></span></label>
+<label class="tile"><input type="radio" name="layout" value="4" data-got="1" data-zone="Left and front"><span class="vh">Layout 4, 1 of 4 tools put away</span><span class="cells" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></span></label>
+<label class="tile"><input type="radio" name="layout" value="5" data-got="1" data-zone="Left and front"><span class="vh">Layout 5, 1 of 4 tools put away</span><span class="cells" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></span></label></div></div>
+<div class="zone"><p><b>Right of the box</b><span>14 of 20</span></p><div class="tiles"><label class="tile"><input type="radio" name="layout" value="6" data-got="2" data-zone="Right of the box"><span class="vh">Layout 6, 2 of 4 tools put away</span><span class="cells" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i></span></label>
+<label class="tile"><input type="radio" name="layout" value="7" data-got="3" data-zone="Right of the box"><span class="vh">Layout 7, 3 of 4 tools put away</span><span class="cells" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></label>
+<label class="tile"><input type="radio" name="layout" value="8" data-got="1" data-zone="Right of the box"><span class="vh">Layout 8, 1 of 4 tools put away</span><span class="cells" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></span></label>
+<label class="tile"><input type="radio" name="layout" value="9" data-got="4" data-zone="Right of the box" checked><span class="vh">Layout 9, 4 of 4 tools put away</span><span class="cells" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></label>
+<label class="tile"><input type="radio" name="layout" value="10" data-got="4" data-zone="Right of the box"><span class="vh">Layout 10, 4 of 4 tools put away</span><span class="cells" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></label></div><small>Where the first model solved nothing</small></div>
+<div class="zone"><p><b>Far left</b><span>8 of 16</span></p><div class="tiles"><label class="tile"><input type="radio" name="layout" value="11" data-got="2" data-zone="Far left"><span class="vh">Layout 11, 2 of 4 tools put away</span><span class="cells" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i></span></label>
+<label class="tile"><input type="radio" name="layout" value="12" data-got="2" data-zone="Far left"><span class="vh">Layout 12, 2 of 4 tools put away</span><span class="cells" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i></span></label>
+<label class="tile"><input type="radio" name="layout" value="13" data-got="2" data-zone="Far left"><span class="vh">Layout 13, 2 of 4 tools put away</span><span class="cells" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i></span></label>
+<label class="tile"><input type="radio" name="layout" value="14" data-got="2" data-zone="Far left"><span class="vh">Layout 14, 2 of 4 tools put away</span><span class="cells" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i></span></label></div></div>
+<div class="zone"><p><b>Mixed and hard</b><span>10 of 24</span></p><div class="tiles"><label class="tile"><input type="radio" name="layout" value="15" data-got="1" data-zone="Mixed and hard"><span class="vh">Layout 15, 1 of 4 tools put away</span><span class="cells" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></span></label>
+<label class="tile"><input type="radio" name="layout" value="16" data-got="1" data-zone="Mixed and hard"><span class="vh">Layout 16, 1 of 4 tools put away</span><span class="cells" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></span></label>
+<label class="tile"><input type="radio" name="layout" value="17" data-got="2" data-zone="Mixed and hard"><span class="vh">Layout 17, 2 of 4 tools put away</span><span class="cells" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i></span></label>
+<label class="tile"><input type="radio" name="layout" value="18" data-got="2" data-zone="Mixed and hard"><span class="vh">Layout 18, 2 of 4 tools put away</span><span class="cells" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i></span></label>
+<label class="tile"><input type="radio" name="layout" value="19" data-got="1" data-zone="Mixed and hard"><span class="vh">Layout 19, 1 of 4 tools put away</span><span class="cells" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></span></label>
+<label class="tile"><input type="radio" name="layout" value="20" data-got="3" data-zone="Mixed and hard"><span class="vh">Layout 20, 3 of 4 tools put away</span><span class="cells" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></label></div></div></fieldset>
+    <figure class="peek"><div id="peek" role="img" aria-label="Overhead photo of layout 9"></div><figcaption aria-live="polite"><b id="peek-a">Layout 9: 4 of 4 tools put away</b><span id="peek-b">Right of the box</span></figcaption></figure>
+  </div>
+</section>
+<section class="wrap job" id="job" data-spy="What it will do" data-now="The job">
+  <div>
+  <h2>What it will do</h2>
+  <ol class="steps">
+    <li><h3>Drive</h3><p>Find its way to a piece of trash on the floor.</p></li>
+    <li><h3>Pick up</h3><p>Grasp it with either arm, <span class="has"><button type="button" class="term" aria-describedby="t2">feeling for contact and slip</button><span class="tip" role="tooltip" id="t2">The fingertips will be soft and printed, with magnets inside. A small board reads them. Planned for phase 3.</span></span>.</p></li>
+    <li><h3>Carry</h3><p><span class="has"><button type="button" class="term" aria-describedby="t3">Fold its arms</button><span class="tip" role="tooltip" id="t3">With both arms stretched out it could tip on a 7° slope. Folded, that rises to 20°. Both are calculated.</span></span> and drive to the trash bin without dropping it.</p></li>
+    <li><h3>Drop it in</h3><p>Let go over the bin, then go back for the next piece.</p></li>
+  </ol>
+  </div>
+  <figure class="panel haze"><picture><source srcset="media/dark/job.webp" media="(prefers-color-scheme: dark)"><img src="media/job.webp" width="1278" height="1169" alt="Render of the robot holding a crumpled paper over a trash bin with one arm, while the other picks an empty can up from the floor" loading="lazy"></picture><figcaption>A render of poses from the simulation.</figcaption></figure>
+</section>
+<section class="wrap features" id="features" data-spy="Every feature" data-now="Features">
+  <h2>All 25 planned features</h2>
+  <p>None of these is on a robot yet. Each one names the phase that adds it.</p>
+  <div class="set"><h3>Senses</h3><dl><div><dt>Head camera</dt><dd>Looks 45° down to find trash and the bin. It sees the floor from about 13 cm past the bumper outward.</dd><dd><small>Planned, phase 4</small></dd></div>
+<div><dt>Two wrist cameras</dt><dd>One on each arm. They see what the fingers are about to touch.</dd><dd><small>Planned, phase 4</small></dd></div>
+<div><dt>LiDAR</dt><dd>A laser scanner in the open gap. It maps the room from about 158 mm up, so it misses trash lying on the floor. The cameras have to find that.</dd><dd><small>Planned, phase 2</small></dd></div>
+<div><dt>Motion sensor</dt><dd>Feels turning and tilting between laser scans.</dd><dd><small>Planned, phase 2. Inside the body</small></dd></div>
+<div><dt>Two bumpers</dt><dd>One high, one low. They touch first if it rolls into something.</dd><dd><small>Planned, phase 2</small></dd></div>
+<div><dt>Touch fingertips</dt><dd>Soft printed tips with magnets inside. They feel contact and slipping, on one arm first.</dd><dd><small>Planned, phase 3</small></dd></div>
+<div><dt>Wheel encoders</dt><dd>Built into each wheel actuator.</dd><dd><small>Planned, phase 2. Inside the body</small></dd></div>
+<div><dt>Power monitoring</dt><dd>The PLC watches the battery and motor voltages.</dd><dd><small>Planned, phase 2. Inside the body</small></dd></div>
+<div><dt>Force-sensing finger</dt><dd>Strain gauges and my own amplifier.</dd><dd><small>Planned, version 2, April to October 2028</small></dd></div></dl></div>
+<div class="set"><h3>Moves</h3><dl><div><dt>Three omni wheels</dt><dd>It can drive in any direction and turn on the spot.</dd><dd><small>Planned, phase 2</small></dd></div>
+<div><dt>Three wheel actuators</dt><dd>Brushless motor, gears, encoder and driver in one unit.</dd><dd><small>Planned, phase 2. Inside the body</small></dd></div>
+<div><dt>Two arms</dt><dd>Five joints and a gripper each, in my own printed bodies. The shoulders lean 45° forward, so the hands reach the floor.</dd><dd><small>Planned, phase 4</small></dd></div>
+<div><dt>My own motor controller</dt><dd>A board I design and build, then test against the bought one.</dd><dd><small>Planned, phase 3</small></dd></div></dl></div>
+<div class="set"><h3>Thinks</h3><dl><div><dt>Raspberry Pi 5</dt><dd>Runs ROS 2 and sends the wheels 50 targets a second.</dd><dd><small>Planned, phase 2. Inside the body</small></dd></div>
+<div><dt>Mapping and navigation</dt><dd>Maps a room and finds its way back.</dd><dd><small>Planned, phase 2. Software</small></dd></div>
+<div><dt>Camera calibration</dt><dd>With tag tracking, it turns what the cameras see into points the arms can reach.</dd><dd><small>Planned, phase 4. Software</small></dd></div>
+<div><dt>Learns from demonstrations</dt><dd>I drive it, it records, and a robot model learns the job.</dd><dd><small>Planned, phase 4. Software</small></dd></div>
+<div><dt>Learns from its own runs</dt><dd>It improves from its own attempts.</dd><dd><small>Planned, phase 6. Software</small></dd></div></dl></div>
+<div class="set"><h3>Safety</h3><dl><div><dt>E⁠-⁠stop</dt><dd>Cuts the wheels and arms directly, with no software in between.</dd><dd><small>Planned, phase 2</small></dd></div>
+<div><dt>PLC</dt><dd>A small industrial controller that can only take motor power away.</dd><dd><small>Planned, phase 2. Inside the body</small></dd></div>
+<div><dt>Start and reset buttons</dt><dd>After a fault, motor power stays off until someone presses reset.</dd><dd><small>Planned, phase 2</small></dd></div>
+<div><dt>Wheels stop on silence</dt><dd>If commands stop arriving, each wheel stops itself.</dd><dd><small>Planned, phase 2</small></dd></div>
+<div><dt>Arms folded to drive</dt><dd>It could tip on a 7° slope with both arms out and loaded, and on 20° with them folded. Both are calculated.</dd><dd><small>Planned, phase 4</small></dd></div>
+<div><dt>Status light and buzzer</dt><dd>Planned for the base. The light sits in the front slot.</dd><dd><small>Planned, phase 2</small></dd></div></dl></div>
+<div class="set"><h3>Power</h3><dl><div><dt>24 V LiFePO4 battery</dt><dd>Sits low in the base, slides out through a side door, and is fused at the pack.</dd><dd><small>Planned, phase 2. Inside the body</small></dd></div></dl></div>
+</section>
+<section class="panel putty phases" id="roadmap" data-spy="Six phases">
+  <div class="stage lit" aria-hidden="true"><picture class="on"><source srcset="media/dark/stage-1.webp" media="(prefers-color-scheme: dark)"><img src="media/stage-1.webp" width="900" height="1065" alt="" loading="lazy"></picture><picture><source srcset="media/dark/stage-2.webp" media="(prefers-color-scheme: dark)"><img src="media/stage-2.webp" width="900" height="1065" alt="" loading="lazy"></picture><picture><source srcset="media/dark/stage-3.webp" media="(prefers-color-scheme: dark)"><img src="media/stage-3.webp" width="900" height="1065" alt="" loading="lazy"></picture><picture><source srcset="media/dark/hero.webp" media="(prefers-color-scheme: dark)"><img src="media/hero.webp" width="1031" height="1220" alt="" loading="lazy"></picture><p class="cap"></p></div>
+  <div>
+    <h2>Six phases, each with tests to pass</h2>
+    <p>The tests are written before the work starts. A phase ends when they pass, not when the date arrives. Building the base, designing its electronics and scaling the training overlap through 2027. The arms and the real job come last. <b>So far, 0 of 23 are met.</b></p>
+    <ol class="list"><li data-stage="1"><h3><button type="button" aria-expanded="true" aria-controls="p1"><i>1</i><span class="name">One wheel</span><span class="boxes"><i></i><i></i><span class="vh">0 of 2 tests met</span></span><span class="date">Jan 4 to Feb 21, 2027</span><svg class="chev" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h3>
+<div class="fold open" id="p1"><div><p>Understand a robot motor completely by making one turn with code I wrote.</p><picture><source srcset="media/dark/stage-1.webp" media="(prefers-color-scheme: dark)"><img src="media/stage-1.webp" width="900" height="1065" alt="" loading="lazy"></picture><h4>Finished when</h4><ul class="tests"><li data-met="false"><span class="vh">Not met yet: </span>My code holds a slow target speed within 5% while a wood block presses on the wheel.</li>
+<li data-met="false"><span class="vh">Not met yet: </span>The motor stops within 200 ms of the CAN cable being pulled.</li></ul></div></div></li>
+<li data-stage="2"><h3><button type="button" aria-expanded="false" aria-controls="p2"><i>2</i><span class="name">Rolling base</span><span class="boxes"><i></i><i></i><i></i><i></i><i></i><i></i><span class="vh">0 of 6 tests met</span></span><span class="date">Feb 22 to Oct 31, 2027</span><svg class="chev" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h3>
+<div class="fold" id="p2"><div><p>Turn one wheel into a robot that drives, stops on command and knows where it is.</p><picture><source srcset="media/dark/stage-2.webp" media="(prefers-color-scheme: dark)"><img src="media/stage-2.webp" width="900" height="1065" alt="" loading="lazy"></picture><h4>Finished when</h4><ul class="tests"><li data-met="false"><span class="vh">Not met yet: </span>Driving a 2 m square ends within 10 cm of the start.</li>
+<li data-met="false"><span class="vh">Not met yet: </span>30 minutes of driving gives no CAN errors.</li>
+<li data-met="false"><span class="vh">Not met yet: </span>Pulling the CAN cable stops the wheels.</li>
+<li data-met="false"><span class="vh">Not met yet: </span>The E⁠-⁠stop works 20 times out of 20, even with the PLC's output wired permanently on.</li>
+<li data-met="false"><span class="vh">Not met yet: </span>The PLC trips on every fault in the failure list and stays off until it is reset.</li>
+<li data-met="false"><span class="vh">Not met yet: </span>The robot maps a room and returns to a taped mark within 10 cm, 9 times out of 10.</li></ul></div></div></li>
+<li data-stage="3"><h3><button type="button" aria-expanded="false" aria-controls="p3"><i>3</i><span class="name">Own electronics</span><span class="boxes"><i></i><i></i><i></i><span class="vh">0 of 3 tests met</span></span><span class="date">Mar 1 to Nov 30, 2027</span><svg class="chev" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h3>
+<div class="fold" id="p3"><div><p>Replace a bought motor board with one I designed, and give the gripper a sense of touch.</p><picture><source srcset="media/dark/stage-3.webp" media="(prefers-color-scheme: dark)"><img src="media/stage-3.webp" width="900" height="1065" alt="" loading="lazy"></picture><h4>Finished when</h4><ul class="tests"><li data-met="false"><span class="vh">Not met yet: </span>My board passes the same checklist as ST's and takes commands on the same CAN bus as the wheels.</li>
+<li data-met="false"><span class="vh">Not met yet: </span>The fingertips detect slipping on objects they haven't felt before.</li>
+<li data-met="false"><span class="vh">Not met yet: </span>A training run that is killed resumes and matches one that was never interrupted.</li></ul></div></div></li>
+<li data-stage="4"><h3><button type="button" aria-expanded="false" aria-controls="p4"><i>4</i><span class="name">Drive and grab</span><span class="boxes"><i></i><i></i><i></i><i></i><i></i><i></i><span class="vh">0 of 6 tests met</span></span><span class="date">Dec 1, 2027 to Feb 13, 2028</span><svg class="chev" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h3>
+<div class="fold" id="p4"><div><p>Do the whole job once: drive to a piece of trash, pick it up, drive to the bin and drop it in.</p><picture><source srcset="media/dark/hero.webp" media="(prefers-color-scheme: dark)"><img src="media/hero.webp" width="1031" height="1220" alt="" loading="lazy"></picture><h4>Finished when</h4><ul class="tests"><li data-met="false"><span class="vh">Not met yet: </span>A repeatable score on 20 fixed layouts, three tries each.</li>
+<li data-met="false"><span class="vh">Not met yet: </span>The delay from camera to action is measured.</li>
+<li data-met="false"><span class="vh">Not met yet: </span>Each arm touches a point the camera picked within 2 cm, 8 times out of 10, and either one can pick up a piece of trash and drop it in the bin.</li>
+<li data-met="false"><span class="vh">Not met yet: </span>Kinds of trash it trained on and kinds it has never seen are scored separately.</li>
+<li data-met="false"><span class="vh">Not met yet: </span>With both arms mounted, the E⁠-⁠stop cuts power to the wheels and both arms 20 times out of 20.</li>
+<li data-met="false"><span class="vh">Not met yet: </span>The same policy is scored with and without touch.</li></ul></div></div></li>
+<li data-stage="3"><h3><button type="button" aria-expanded="false" aria-controls="p5"><i>5</i><span class="name">Scale training</span><span class="boxes"><i></i><i></i><i></i><span class="vh">0 of 3 tests met</span></span><span class="date">Aug 1 to Nov 30, 2027</span><svg class="chev" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h3>
+<div class="fold" id="p5"><div><p>Take training from one machine to several, and measure what it gains and costs.</p><h4>Finished when</h4><ul class="tests"><li data-met="false"><span class="vh">Not met yet: </span>A report with measured speed at each size, the bottleneck found, and the gain from fixing it.</li>
+<li data-met="false"><span class="vh">Not met yet: </span>A multi-machine run recovers after losing a machine.</li>
+<li data-met="false"><span class="vh">Not met yet: </span>A job finishes after its whole cluster is shut off.</li></ul></div></div></li>
+<li data-stage="4"><h3><button type="button" aria-expanded="false" aria-controls="p6"><i>6</i><span class="name">Learn from runs</span><span class="boxes"><i></i><i></i><i></i><span class="vh">0 of 3 tests met</span></span><span class="date">Feb 14 to Mar 26, 2028</span><svg class="chev" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h3>
+<div class="fold" id="p6"><div><p>Let the robot improve from its own attempts, and find out if it holds up with someone else using it.</p><h4>Finished when</h4><ul class="tests"><li data-met="false"><span class="vh">Not met yet: </span>A fair comparison with the phase 4 policy on the same layouts, whether or not the new one wins.</li>
+<li data-met="false"><span class="vh">Not met yet: </span>Ten logged sessions with the trial user.</li>
+<li data-met="false"><span class="vh">Not met yet: </span>A written answer from the user: signed off, or why not.</li></ul></div></div></li></ol>
+    <p><a href="roadmap.html" class="more">Read the full roadmap<svg class="arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></p>
+  </div>
+</section>
+<section class="wrap finds" id="findings" data-spy="Findings">
+  <h2>What I've found so far</h2>
+  <div class="others"><details name="find" open><summary><span>The first design stopped 10 cm above the floor</span><svg class="chev" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><dl class="three"><div><dt>What I expected</dt><dd>The robot was designed to pick tools off a 30 cm bench, with its shoulders level with the bench top.</dd></div><div><dt>What I found</dt><dd>Its job is now picking up trash from the floor. By calculation, the fingertips of the first design stop about 10 cm above it.</dd></div><div><dt>What changed</dt><dd>The shoulders now lean 45° forward and the head camera points further down. By calculation, the hands reach the floor from 3 to 23 cm past the bumper. Nothing had been printed yet, so the change cost drawing time only.</dd></div></dl></details>
+<details name="find"><summary><span>The shoulder mount would have broken</span><svg class="chev" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><dl class="three"><div><dt>What I expected</dt><dd>A hand calculation said the new leaning mount was strong enough.</dd></div><div><dt>What I found</dt><dd>A stress simulation showed it breaking at 12% of the test load, because its wall had thin spots. The body under it was too weak as well.</dd></div><div><dt>What changed</dt><dd>Both were redesigned. In the simulation they now hold about twice the test load. That is an estimate for a typical print, so I'll pull-test a real one before trusting it.</dd></div></dl></details>
+<details name="find"><summary><span>The E⁠-⁠stop left the arms running</span><svg class="chev" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><dl class="three"><div><dt>What I expected</dt><dd>The red button cuts motor power, so everything stops.</dd></div><div><dt>What I found</dt><dd>In the first wiring plan it cut only the wheels. The arms had their own supply and would have kept moving.</dd></div><div><dt>What changed</dt><dd>Both arm supplies now sit after the same relay. The catch is that the arms drop when the button is pressed.</dd></div></dl></details>
+<details name="find"><summary><span>One of my own fixes was for a bug that wasn't there</span><svg class="chev" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><dl class="three"><div><dt>What I expected</dt><dd>The wrist moved by itself at startup, so I changed the order in which the software switches the motors on.</dd></div><div><dt>What I found</dt><dd>Checking against LeRobot's current code before sending the fix, I saw that my explanation didn't hold up. The shutdown bug I fixed at the same time was real, and LeRobot has since fixed it the same way.</dd></div><div><dt>What changed</dt><dd>I corrected the public report and didn't send the pull request. The cause of the wrist movement is still unknown.</dd></div></dl></details></div>
+  <article class="tip-over"><figure class="panel haze ramp-view" data-pose="out"><div class="groups filter" role="radiogroup" aria-label="Arms"><label><input type="radio" name="pose" value="out" checked><span>Arms out</span></label>
+<label><input type="radio" name="pose" value="fold"><span>Arms folded</span></label></div>
+      <svg viewBox="0 30 900 950" role="img" aria-label="Side view of the robot on a slope. It could tip at 7 degrees with both arms stretched out and loaded, and at 20 degrees with them folded.">
+      <path class="level" d="M380 786H890"/>
+      <g class="tilt"><g class="pose-out"><image class="by-day" href="media/side-out.webp" width="888" height="900"/><image class="by-night" href="media/dark/side-out.webp" width="888" height="900"/></g><g class="pose-fold"><image class="by-day" href="media/side-fold.webp" width="888" height="900"/><image class="by-night" href="media/dark/side-fold.webp" width="888" height="900"/></g><path class="ramp" d="M10 782H880"/></g>
+      <text class="pose-out" x="24" y="960">7° slope. Calculated</text><text class="pose-fold" x="24" y="960">20° slope. Calculated</text></svg></figure><div><h3>With both arms out, a gentle ramp could tip it</h3><dl class="three"><div><dt>What I expected</dt><dd>The battery sits low, so the robot should be steady in any pose.</dd></div><div><dt>What I found</dt><dd>By calculation, reaching forward with both arms and 300 g in each hand, it could tip on a 7° slope. With the arms folded, that rises to 20°.</dd></div><div><dt>What changed</dt><dd>It drives only with its arms folded. That becomes a rule in the software.</dd></div></dl></div></article>
+  <p><a href="findings.html" class="more">All 17 findings<svg class="arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></p>
+</section><section class="wrap explore" id="more" data-spy="Explore">
+  <h2>Explore the project</h2>
+  <ul><li class="pic"><a href="robot.html"><picture><source srcset="media/dark/front.webp" media="(prefers-color-scheme: dark)"><img src="media/front.webp" width="796" height="932" alt="" loading="lazy"></picture><b>Robot<svg class="arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></b><span>Every system, with a 3D model you can take apart</span></a></li>
+<li class="pic photo"><a href="arm.html"><img src="media/2026-10-15-shoulder-assembly.jpg" width="900" height="1120" loading="lazy" alt=""><b>First robot<svg class="arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></b><span>The arm that puts tools away on its own</span></a></li>
+  <li><a href="roadmap.html"><b>Roadmap<svg class="arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></b><span>Six phases, and the tests that end each one</span><small>Phase 1 is planned to start January&nbsp;4, 2027</small></a></li>
+<li><a href="findings.html"><b>Findings<svg class="arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></b><span>What I expected, what I found and what changed</span><small>17 so far, including the times I was wrong</small></a></li>
+<li><a href="log.html"><b>Log<svg class="arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></b><span>Dated notes on the work, newest first</span><small>Latest: The shoulders lean, and a simulation catches a weak mount, December&nbsp;30, 2026</small></a></li></ul>
+</section>
+</main>
+<footer class="panel deep foot">
+  <div><p class="name">Jaxson Bie</p><p><a href="https://github.com/Jaxsonb04">GitHub profile</a><a href="https://github.com/Jaxsonb04/so101-pi05">The robot arm's code</a></p></div>
+  <div>
+    <p>I do the building, wiring and testing by hand. I use Claude Code, an AI coding assistant, to research parts, draw the 3D design, check plans, and help write software and these pages.</p>
+    <p>Arm design by <a href="https://github.com/TheRobotStudio/SO-ARM100">TheRobotStudio</a>. π0.5 by <a href="https://github.com/Physical-Intelligence/openpi">Physical Intelligence</a>. Robot software from <a href="https://github.com/huggingface/lerobot">Hugging Face LeRobot</a>. Drawings made with the <a href="https://github.com/wheresryan22/anatomy">Anatomy</a> kit.</p>
+    <p>Status as of December 30, 2026.</p>
+  </div>
+</footer>
+<script src="app.js" defer></script>
+</body>
+</html>

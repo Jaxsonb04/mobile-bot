@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Work log</title>
+<meta name="description" content="Dated notes on the work as it happens, newest first.">
+<meta property="og:title" content="Work log">
+<meta property="og:description" content="Dated notes on the work as it happens, newest first.">
+<meta property="og:type" content="website">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#faf9f7">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/MonaSans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="brand" href="index.html">Jaxson Bie</a>
+  <nav class="pages" aria-label="Pages"><a href="index.html">Home</a>
+<span class="has"><a href="robot.html" aria-describedby="n1">Robot</a><span class="tip" role="tooltip" id="n1">Every system, with a 3D model you can take apart</span></span>
+<span class="has"><a href="roadmap.html" aria-describedby="n2">Roadmap</a><span class="tip" role="tooltip" id="n2">Six phases, and the tests that end each one</span></span>
+<span class="has"><a href="findings.html" aria-describedby="n3">Findings</a><span class="tip" role="tooltip" id="n3">What I expected, what I found and what changed</span></span>
+<span class="has"><a href="log.html" aria-current="page" aria-describedby="n4">Log</a><span class="tip" role="tooltip" id="n4">Dated notes on the work, newest first</span></span>
+<span class="has"><a href="arm.html" aria-describedby="n5">First robot</a><span class="tip" role="tooltip" id="n5">The arm that puts tools away on its own</span></span></nav>
+  <button type="button" class="here" data-pop="toc" aria-expanded="false" aria-controls="toc"><span class="vh">On this page. Now at: </span><svg class="ring" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><circle cx="10" cy="10" r="8" pathLength="100"/></svg><span id="now">Overview</span><svg class="chev" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button type="button" class="burger" data-pop="menu" aria-expanded="false" aria-controls="menu">Menu</button>
+</header>
+<nav id="toc" class="pop" aria-label="On this page"><p>On this page</p><ol><li><a href="#top">Overview</a></li>
+<li><a href="#2026-12-30-leaning-shoulders">The shoulders lean, and a simulation catches a weak mount</a></li>
+<li><a href="#2026-12-30-trash-goal">A new job, picking up trash from the floor</a></li>
+<li><a href="#2026-12-30-robot-design">The design, two arms in one body</a></li>
+<li><a href="#2026-12-30-design-first">Design the whole robot first</a></li>
+<li><a href="#2026-12-29-plan-and-parts">Choosing the robot, then cutting the plan in two</a></li>
+<li><a href="#2026-11-15-arm-finished">The arm project is finished</a></li>
+<li><a href="#2026-11-10-first-full-pass">First full pass</a></li>
+<li><a href="#2026-10-19-first-teleoperation">The arms move for the first time</a></li>
+<li><a href="#more">Explore</a></li></ol></nav>
+<nav id="menu" class="pop" aria-label="All pages"><ul><li><a href="index.html"><b>Home</b><span>The project on one page</span></a></li>
+<li><a href="robot.html"><b>Robot</b><span>Every system, with a 3D model you can take apart</span></a></li>
+<li><a href="roadmap.html"><b>Roadmap</b><span>Six phases, and the tests that end each one</span></a></li>
+<li><a href="findings.html"><b>Findings</b><span>What I expected, what I found and what changed</span></a></li>
+<li><a href="log.html" aria-current="page"><b>Log</b><span>Dated notes on the work, newest first</span></a></li>
+<li><a href="arm.html"><b>First robot</b><span>The arm that puts tools away on its own</span></a></li></ul></nav>
+<main id="main">
+
+<section class="wrap title" id="top" data-spy="Overview"><h1>Work log</h1><p>Dated notes on the work as it happens, newest first.</p></section>
+<div class="wrap with-toc"><nav class="side-toc" aria-label="Contents"><ol><li><a href="#top">Overview</a></li>
+<li><a href="#2026-12-30-leaning-shoulders">The shoulders lean, and a simulation catches a weak mount</a></li>
+<li><a href="#2026-12-30-trash-goal">A new job, picking up trash from the floor</a></li>
+<li><a href="#2026-12-30-robot-design">The design, two arms in one body</a></li>
+<li><a href="#2026-12-30-design-first">Design the whole robot first</a></li>
+<li><a href="#2026-12-29-plan-and-parts">Choosing the robot, then cutting the plan in two</a></li>
+<li><a href="#2026-11-15-arm-finished">The arm project is finished</a></li>
+<li><a href="#2026-11-10-first-full-pass">First full pass</a></li>
+<li><a href="#2026-10-19-first-teleoperation">The arms move for the first time</a></li>
+<li><a href="#more">Explore</a></li></ol></nav><div class="flow log">
+<article id="2026-12-30-leaning-shoulders" data-spy="The shoulders lean, and a simulation catches a weak mount" data-now="Dec 30"><header><time datetime="2026-12-30">December 30, 2026</time><small data-project="Mobile robot">Mobile robot</small></header><div class="prose"><h2>The shoulders lean, and a simulation catches a weak mount</h2><p>The arms now reach the floor in the 3D design. Each shoulder leans 45° forward, and the head camera points 45° down. By calculation, the hands reach the floor from 3 to 23 cm past the bumper.</p>
+<p><strong>A weak part, found before printing.</strong> My hand calculation said the new mount was strong enough. A stress simulation showed it breaking at 12% of the test load, because its wall had thin spots. The body under it was too weak as well. Both were redesigned, and in the simulation they now hold about twice the test load. I&#39;ll pull-test a printed one before trusting it.</p>
+<p><strong>A simulated pickup.</strong> In simulation, the left arm picks up an empty can lying on its side and drops it in a 28 cm bin. The shoulder servo pushed harder than the real one can as the hand touched the can, so the real arm has to slow down first.</p>
+<p><strong>What it costs.</strong> Folded, the hands now sit about 13 cm ahead of the bumper, above what the LiDAR sees. The robot has to drive slowly and keep its distance. The measurements list what is still open.</p>
+<figure class="photo haze"><picture><source srcset="media/dark/job.webp" media="(prefers-color-scheme: dark)"><img src="media/job.webp" width="1278" height="1169" alt="Render of the robot holding a crumpled paper over a trash bin with one arm, while the other picks an empty can up from the floor" loading="lazy"></picture><figcaption>A render of poses from the simulation</figcaption></figure></div></article>
+<article id="2026-12-30-trash-goal" data-spy="A new job, picking up trash from the floor" data-now="Dec 30"><header><time datetime="2026-12-30">December 30, 2026</time><small data-project="Mobile robot">Mobile robot</small></header><div class="prose"><h2>A new job, picking up trash from the floor</h2><p>The robot now has a different job. Instead of fetching tools from a low bench, it finds a piece of trash on the floor, picks it up, drives to a bin and drops it in.</p>
+<p><strong>What it changes on the robot.</strong> The first design put the shoulders level with a 30 cm bench. By calculation, the fingertips stop about 10 cm above the floor, so the shoulders will lean 45° forward and the head camera will point further down. The check shows what that gains and what still needs working out. The rest of the base keeps its parts. The LiDAR scans too high to see trash on the floor, so the cameras have to find it.</p>
+<p><strong>What it changes in the tests.</strong> The robot trains on about seven kinds of clean, dry, light trash, and three more are kept back. Known and unseen kinds are scored separately, so the result shows whether it learned the job or only the objects.</p>
+<p><strong>New dates.</strong> Parts will arrive in stages, so the base, my own electronics and the training work now overlap through 2027. The arms come last, starting in December 2027, and version 1 ends in March 2028. The <a href="roadmap.html">roadmap</a> has every phase.</p>
+</div></article>
+<article id="2026-12-30-robot-design" data-spy="The design, two arms in one body" data-now="Dec 30"><header><time datetime="2026-12-30">December 30, 2026</time><small data-project="Mobile robot">Mobile robot</small></header><div class="prose"><h2>The design, two arms in one body</h2><p>The first drawing put my existing arm on top of the base, and it looked out of place. The design I settled on has two matching arms in printed bodies of their own, on a six-sided base.</p>
+<p><strong>Reusing what I have.</strong> The new arms keep the joints, link lengths and servo type of the SO-101 I already built, so its software and my experience carry over. Only the shells are new. The second arm gets built first, and the working one stays whole until the new one is proven.</p>
+<p><strong>Keeping every part.</strong> The PLC and the LiDAR both stay. The PLC sits behind a window at the back, where it can be seen working. The LiDAR turns in an open gap around the middle of the body.</p>
+<p><strong>Checking the sizes.</strong> Before calling the design finished, the main parts were compared with their makers&#39; drawings or product pages. That found several parts that didn&#39;t fit, and three limits I hadn&#39;t thought about. They are in the <a href="findings.html">findings</a>.</p>
+<p><strong>What is still a guess.</strong> A wheel, the camera boards and the Raspberry Pi need measuring by hand. The E⁠-⁠stop, motor relay and fuse box aren&#39;t chosen yet. Weight, reach, lifting and tipping are all calculated, and stay that way until there is a robot to test.</p>
+</div></article>
+<article id="2026-12-30-design-first" data-spy="Design the whole robot first" data-now="Dec 30"><header><time datetime="2026-12-30">December 30, 2026</time><small data-project="Mobile robot">Mobile robot</small></header><div class="prose"><h2>Design the whole robot first</h2><p>I want to see the complete robot before I build any of it. The plan covers every part on its own, but it doesn&#39;t show whether they fit together: where the battery sits, what the arm can reach from the top of the base, or whether the LiDAR has a clear view.</p>
+<p>So the next step is a full 3D design with real part dimensions. Building starts after that.</p>
+<p>I also started this repository, so the work is recorded from the beginning, including what doesn&#39;t work.</p>
+</div></article>
+<article id="2026-12-29-plan-and-parts" data-spy="Choosing the robot, then cutting the plan in two" data-now="Dec 29"><header><time datetime="2026-12-29">December 29, 2026</time><small data-project="Mobile robot">Mobile robot</small></header><div class="prose"><h2>Choosing the robot, then cutting the plan in two</h2><p>My robot arm can put tools away, but only the ones it can reach. The next robot should drive to them.</p>
+<p><strong>My own base, not a kit.</strong> <a href="https://github.com/SIGRobotics-UIUC/LeKiwi">LeKiwi</a> is an open-source base made for this arm, and it would have been faster. It drives its wheels with the same smart servos I already know. I chose to design my own with brushless actuators on a 24 V CAN network, because motors, power and control are what I want to learn.</p>
+<p><strong>A bought part first, then my own.</strong> For each major part, I run a proven version and measure it. Then I build mine, and it goes on the robot only if it passes the same test. There is always a working robot to compare against.</p>
+<p><strong>Too much for one year.</strong> I added up the hours for everything I wanted to build and got about 930. A year at 12 hours a week is 612. Version 1 is now a complete robot by the end of 2027, and the extra builds come after.</p>
+<p><strong>Parts for the first wheel.</strong> I settled the list for phase 1: a brushless motor, two ST motor boards, a magnetic position sensor, a bench supply, and one finished actuator to compare my work with. Checking the data sheets caught two voltage problems early. Both are in the <a href="findings.html">findings</a>.</p>
+</div></article>
+<article id="2026-11-15-arm-finished" data-spy="The arm project is finished" data-now="Nov 15"><header><time datetime="2026-11-15">November 15, 2026</time><small data-project="Robot arm">Robot arm</small></header><div class="prose"><h2>The arm project is finished</h2><p>Six weeks after the first print, two SO-101 arms are built, calibrated and tested, and one of them puts tools into a toolbox on its own.</p>
+<p>The final model put away 42 of 80 tools on a fixed 20-layout test, with 3 complete passes. Every failed trial came down to the same moment: a grasp that doesn&#39;t close on the tool.</p>
+<p>The day-by-day notes are in the <a href="https://github.com/Jaxsonb04/so101-pi05/blob/main/BUILD_LOG.md">arm&#39;s build log</a>.</p>
+</div></article>
+<article id="2026-11-10-first-full-pass" data-spy="First full pass" data-now="Nov 10"><header><time datetime="2026-11-10">November 10, 2026</time><small data-project="Robot arm">Robot arm</small></header><div class="prose"><h2>First full pass</h2><p>The arm put all four tools into the toolbox by itself in 41 seconds, with no help.</p>
+<p>It was also the day I found the model&#39;s blind spot. I mapped every trial against the demonstrations, and only 8% of them had tools on the right side of the table. The model had never solved that side.</p>
+<figure class="photo"><a href="media/arm-first-pass-wide.jpg" data-zoom><img src="media/arm-first-pass-wide.jpg" width="1280" height="480" loading="lazy" alt="Overhead and wrist camera views of the arm putting tools into a box"></a><figcaption>The overhead and wrist cameras during the run</figcaption></figure></div></article>
+<article id="2026-10-19-first-teleoperation" data-spy="The arms move for the first time" data-now="Oct 19"><header><time datetime="2026-10-19">October 19, 2026</time><small data-project="Robot arm">Robot arm</small></header><div class="prose"><h2>The arms move for the first time</h2><p>Both arms are assembled and wired. I move the leader by hand and the follower copies it at about 60 updates a second.</p>
+<p>It was rough at first. The follower lagged because of a speed limit I had added as a safety measure. With the documented setup and no changes, it ran smoothly. Lesson learned: start with the standard setup and change one thing at a time.</p>
+<figure class="photo tall"><a href="media/2026-10-15-shoulder-assembly.jpg" data-zoom><img src="media/2026-10-15-shoulder-assembly.jpg" width="900" height="1120" loading="lazy" alt="The arm's shoulder joint on its printed base"></a><figcaption>The shoulder, four days earlier</figcaption></figure></div></article>
+</div></div><section class="wrap explore" id="more" data-spy="Explore">
+  <h2>Explore the project</h2>
+  <ul><li class="pic"><a href="robot.html"><picture><source srcset="media/dark/front.webp" media="(prefers-color-scheme: dark)"><img src="media/front.webp" width="796" height="932" alt="" loading="lazy"></picture><b>Robot<svg class="arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></b><span>Every system, with a 3D model you can take apart</span></a></li>
+<li class="pic photo"><a href="arm.html"><img src="media/2026-10-15-shoulder-assembly.jpg" width="900" height="1120" loading="lazy" alt=""><b>First robot<svg class="arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></b><span>The arm that puts tools away on its own</span></a></li>
+  <li><a href="index.html"><b>Home<svg class="arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></b><span>The project on one page</span><small>The robot and its 25 planned features</small></a></li>
+<li><a href="roadmap.html"><b>Roadmap<svg class="arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></b><span>Six phases, and the tests that end each one</span><small>Phase 1 is planned to start January&nbsp;4, 2027</small></a></li>
+<li><a href="findings.html"><b>Findings<svg class="arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></b><span>What I expected, what I found and what changed</span><small>17 so far, including the times I was wrong</small></a></li></ul>
+</section>
+</main>
+<footer class="panel deep foot">
+  <div><p class="name">Jaxson Bie</p><p><a href="https://github.com/Jaxsonb04">GitHub profile</a><a href="https://github.com/Jaxsonb04/so101-pi05">The robot arm's code</a></p></div>
+  <div>
+    <p>I do the building, wiring and testing by hand. I use Claude Code, an AI coding assistant, to research parts, draw the 3D design, check plans, and help write software and these pages.</p>
+    <p>Arm design by <a href="https://github.com/TheRobotStudio/SO-ARM100">TheRobotStudio</a>. π0.5 by <a href="https://github.com/Physical-Intelligence/openpi">Physical Intelligence</a>. Robot software from <a href="https://github.com/huggingface/lerobot">Hugging Face LeRobot</a>. Drawings made with the <a href="https://github.com/wheresryan22/anatomy">Anatomy</a> kit.</p>
+    <p>Status as of December 30, 2026.</p>
+  </div>
+</footer>
+<script src="app.js" defer></script>
+</body>
+</html>
