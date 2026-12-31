@@ -24,6 +24,7 @@
     p.addEventListener("click", (e) => { if (e.target.closest("a")) close(); });
     p.addEventListener("focusout", (e) => { if (e.relatedTarget && !p.contains(e.relatedTarget) && e.relatedTarget !== b) close(); });
   }
+  for (const el of document.body.children) el.addEventListener("click", () => {}); // iOS only sends a click from a plain area if something under body listens for it
   addEventListener("click", (e) => { if (!e.target.closest(".pop, [data-pop]")) close(); });
   addEventListener("keydown", (e) => { if (e.key !== "Escape") return; const open = menus.find(([, p]) => p.classList.contains("on")); if (open) { close(); open[0].focus(); } });
 
@@ -39,7 +40,7 @@
     $(".ring").style.setProperty("--read", max > 0 ? Math.min(1, scrollY / max) : 0);
     if (!at || at === here) return;
     here = at;
-    $("#now").textContent = at.dataset.spy;
+    $("#now").textContent = at.dataset.now || at.dataset.spy;
     for (const a of marks) {
       if (a.hash !== "#" + at.id) { a.removeAttribute("aria-current"); continue; }
       a.setAttribute("aria-current", "true");

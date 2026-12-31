@@ -84,8 +84,12 @@ const explore = (self) => {
 </section>`;
 };
 
+// The section button in the bar has room for about 95 px on a phone, so long names get a short form there. The list keeps the full name.
+const NOW = { "Where it stands": "Status", "The first robot": "First robot", "What it will do": "The job", "Every feature": "Features", "Size and numbers": "Size", "When it runs": "Running", "Every major part": "Parts", "Bought, then mine": "Swaps", "How it stops": "Stopping", "Rolling base": "The base", "Own electronics": "Electronics", "Drive and grab": "Drive, grab", "Scale training": "Training", "Learn from runs": "Learning", "Month by month": "Months", "What could go wrong": "Risks", "Reaching the floor": "Floor reach", "Missing examples": "Examples", "From planning the robot": "Planning", "From building the arm": "The arm", "The fault log": "Faults" };
+
 const page = (file, { title, description, body, scripts = [], styles = [] }) => {
   body += explore(file);
+  body = body.replace(/ data-spy="([^"]+)"/g, (m, name) => (NOW[name] ? `${m} data-now="${NOW[name]}"` : m));
   const spots = [...body.matchAll(/ id="([^"]+)" data-spy="([^"]+)"/g)].map((m) => [m[1], m[2]]);
   const list = `<ol>${each(spots, ([id, name]) => `<li><a href="#${id}">${name}</a></li>`)}</ol>`;
   const at = (f) => (f === file ? ' aria-current="page"' : "");
@@ -445,7 +449,7 @@ page("log.html", {
   body: `
 <section class="wrap title" id="top" data-spy="Overview"><h1>Work log</h1><p>Dated notes on the work as it happens, newest first.</p></section>
 <div class="wrap with-toc"><!--contents--><div class="flow log">
-${each(entries, (e) => `<article id="${e.id}" data-spy="${esc(e.short ?? e.title)}"><header><time datetime="${e.date}">${long(e.date)}</time><small data-project="${e.project}">${e.project}</small></header><div class="prose"><h2>${e.title}</h2>${e.html}${e.photo ? zoom(...e.photo.split("|").map((x, i) => (i === 1 || i === 2 ? +x : x.trim()))) : ""}</div></article>`)}
+${each(entries, (e) => `<article id="${e.id}" data-spy="${esc(e.short ?? e.title)}" data-now="${short(e.date)}"><header><time datetime="${e.date}">${long(e.date)}</time><small data-project="${e.project}">${e.project}</small></header><div class="prose"><h2>${e.title}</h2>${e.html}${e.photo ? zoom(...e.photo.split("|").map((x, i) => (i === 1 || i === 2 ? +x : x.trim()))) : ""}</div></article>`)}
 </div></div>`,
 });
 
