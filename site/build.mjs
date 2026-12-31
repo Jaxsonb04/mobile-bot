@@ -145,7 +145,6 @@ ${body.replace("<!--contents-->", `<nav class="side-toc" aria-label="Contents">$
 // ---------- the robot with its features ----------
 const groups = [...new Set(features.map((f) => f.group))];
 const planned = (f) => `Planned, ${f.phase ? `phase ${f.phase}` : `version 2, ${v2}`}${f.place === "inside" ? ". Inside the body" : f.place === "software" ? ". Software" : ""}`;
-const still = "A render of the design. The base isn't built yet.";
 const explorer = () => `<div class="bot spots">
     <div class="groups" role="radiogroup" aria-label="Planned features by group">${each(groups, (g, i) => `<label><input type="radio" name="group" value="${i}"${i ? "" : " checked"}><span>${g}</span></label>`)}</div>
     <figure>
@@ -154,13 +153,12 @@ const explorer = () => `<div class="bot spots">
       ${render("hero", "Render of the robot: a white six-sided body on three omni wheels, two jointed arms at the front, and a camera head on a thin neck", { cls: "whole", eager: true, extra: ' fetchpriority="high"' })}
       <div class="dots" aria-hidden="true">${features.map((f, i) => f.dots.map((d) => `<i class="dot${f.place === "inside" ? " in" : ""}" data-g="${groups.indexOf(f.group)}" data-f="f${i}" style="${spotOf("hero", ...d)}"${f.group === groups[0] ? "" : " hidden"}></i>`).join("")).join("")}</div>
     </div>
-    <figcaption>${still}</figcaption>
     </figure>
     <div class="feats">
-      <p class="hint"><b>All planned.</b> <span class="mouse">Point at a name or a dot.</span><span class="touch">Tap a name or a dot.</span></p>
-      ${each(groups, (g, gi) => `<ul class="rows" data-g="${gi}" aria-label="${g}, planned"${gi ? " hidden" : ""}>${features.map((f, i) => f.group !== g ? "" : `<li><button type="button" data-f="f${i}" aria-describedby="f${i}"><span>${f.name}</span><small>${f.phase ? `Phase ${f.phase}` : "Version 2"}</small></button><div class="card" role="tooltip" id="f${i}"><b>${f.name}</b>${f.text}<small>${planned(f)}</small></div></li>`).join("\n")}</ul>`)}
-      <p class="key"><i class="dot"></i>On the outside <i class="dot in"></i>Inside the body</p>
-      <p><a href="#features">Read all ${features.length} as a list</a></p>
+      <p class="hint">Select a part for details.</p>
+      ${each(groups, (g, gi) => `<ul class="rows" data-g="${gi}" aria-label="${g}, planned"${gi ? " hidden" : ""}>${features.map((f, i) => f.group !== g ? "" : `<li><button type="button" data-f="f${i}" aria-controls="f${i}" aria-expanded="false"><span>${f.name}</span><small>${f.phase ? `Phase ${f.phase}` : "Version 2"}</small></button><div class="card" id="f${i}"><b>${f.name}</b>${f.text}<small>${planned(f)}</small></div></li>`).join("\n")}</ul>`)}
+      <p class="key"><i class="dot"></i>Exterior <i class="dot in"></i>Interior</p>
+      <p><a href="#features">All ${features.length} features</a></p>
     </div>
   </div>`;
 

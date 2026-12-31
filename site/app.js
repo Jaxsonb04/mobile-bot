@@ -75,30 +75,42 @@
   for (const bot of $$(".spots")) {
     const dots = $$(".dot[data-f]", bot), layer = $(".dots", bot), rows = $$(".rows button", bot), one = bot.matches(".opened") && $(".card", bot);
     let shown = null, pinned = false, later;
-    const hide = () => { clearTimeout(later); if (shown === null) return; for (const el of $$(".on", bot)) el.classList.remove("on"); layer.classList.remove("busy"); shown = null; pinned = false; };
-    const show = (f, from) => {
+    const hide = () => {
       clearTimeout(later);
-      if (shown === f) return;
+      if (shown === null) return;
+      for (const el of $$(".on", bot)) {
+        el.classList.remove("on");
+        if (el.matches("button")) el.setAttribute("aria-expanded", "false");
+      }
+      layer.classList.remove("busy"); shown = null; pinned = false;
+    };
+    const show = (f, from, preview = false) => {
+      clearTimeout(later);
+      if (shown === f && preview) return;
       hide(); shown = f;
       const card = one || document.getElementById(f), mine = dots.filter((d) => d.dataset.f === f), row = $(`[data-f="${f}"]:not(.dot)`, bot);
       if (one) one.innerHTML = row.innerHTML;
-      for (const el of [card, row, ...mine]) if (el) el.classList.add("on");
+      for (const el of [row, ...mine]) if (el) el.classList.add("on");
       if (mine.length) layer.classList.add("busy");
+      if (preview) return;
+      if (!one) row.setAttribute("aria-expanded", "true");
+      card.classList.add("on");
       if (narrow.matches) return;
       const b = bot.getBoundingClientRect(), dot = from && from.matches(".dot") ? from : mine[0], a = (dot || row).getBoundingClientRect();
       let x = dot ? a.left + a.width / 2 - 135 : a.left - 282, y = dot ? a.bottom - 4 : a.top - 10;
-      if (y + card.offsetHeight > innerHeight - 8) y = dot ? a.top - card.offsetHeight + 4 : innerHeight - card.offsetHeight - 8;
+      if (y + card.offsetHeight > innerHeight - 8 && dot) y = a.top - card.offsetHeight + 4;
+      y = Math.max(76, Math.min(y, innerHeight - card.offsetHeight - 8));
       x = Math.max(16, Math.min(x, root.clientWidth - 286));
       card.style.left = x - b.left + "px"; card.style.top = y - b.top + "px";
     };
     const leave = mouse(() => { if (!pinned) { clearTimeout(later); later = setTimeout(hide, 180); } });
     for (const el of [...rows, ...dots]) {
       const f = el.dataset.f;
-      el.addEventListener("pointerenter", mouse(() => { if (!pinned) show(f, el); }));
+      el.addEventListener("pointerenter", mouse(() => { if (!pinned) show(f, el, !one); }));
       el.addEventListener("pointerleave", leave);
-      el.addEventListener("focus", () => { if (el.matches(":focus-visible")) show(f, el); });
+      el.addEventListener("focus", () => { if (el.matches(":focus-visible")) show(f, el, !one); });
       el.addEventListener("blur", hide);
-      el.addEventListener("click", () => { if (pinned && shown === f) return hide(); if (shown !== f) show(f, el); pinned = true; });
+      el.addEventListener("click", () => { if (pinned && shown === f) return hide(); show(f, el); pinned = true; });
     }
     if (one) for (const li of $$("li[data-f]", bot)) {
       const lit = (on) => mouse(() => { for (const d of dots) if (d.dataset.f === li.dataset.f) d.classList.toggle("on", on); layer.classList.toggle("busy", on); });
@@ -107,16 +119,14 @@
     for (const card of $$(".card", bot)) { card.addEventListener("pointerenter", () => clearTimeout(later)); card.addEventListener("pointerleave", leave); }
     addEventListener("click", (e) => { if (!e.target.closest(".rows button, .dot, .card")) hide(); });
     addEventListener("keydown", (e) => { if (e.key === "Escape") hide(); });
+    addEventListener("resize", hide);
     const turn = () => {
       const pick = $("[name=group]:checked", bot);
       if (!pick) return;
       hide();
       for (const el of $$("[data-g]", bot)) el.hidden = el.dataset.g !== pick.value;
     };
-    for (const pick of $$("[name=group]", bot)) pick.addEventListener("change", () => {
-      turn();
-      if (!still.matches && layer.animate) dots.filter((d) => !d.hidden).forEach((d, i) => d.animate([{ opacity: 0, transform: "scale(.3)" }, { opacity: 1, transform: "none" }], { duration: 400, delay: i * 50, easing: ease, fill: "backwards" }));
-    });
+    for (const pick of $$("[name=group]", bot)) pick.addEventListener("change", turn);
     turn(); // a browser may restore an earlier choice when you come back
   }
   if (narrow.matches) for (const d of $$(".legend")) d.open = false;
