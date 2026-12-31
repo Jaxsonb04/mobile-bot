@@ -9,7 +9,7 @@ const problems = [];
 for (const [name, html] of Object.entries(pages)) {
   const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
   for (const id of ids) if (ids.filter((x) => x === id).length > 1) problems.push(`${name}: id "${id}" is used twice`);
-  for (const [, url] of html.matchAll(/(?:href|src|poster)="([^"]+)"/g)) {
+  for (const [, url] of html.matchAll(/(?:href|src|srcset|poster)="([^"]+)"/g)) {
     if (/^https:/.test(url)) continue;
     const [file, hash] = url.split("#");
     const target = file || name;

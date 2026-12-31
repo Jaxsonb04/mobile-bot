@@ -1,5 +1,5 @@
 # Own arm body around six STS3215 servos. SO-101 joint layout and link lengths. mm, SO-101 base frame at zero pose.
-import cadquery as cq, math, numpy as np
+import cadquery as cq,numpy as np, math, numpy as np
 PAN=(38.8,0,62.4); LIFT=(69.2,0,116.6); ELB=(97.2,0,229.2); WR=(232.1,0,234.4); ROLLZ=234.4; GR=(316.6,0,255.5); TIP=(391.4,0,226.5)
 JOINTS=[('shoulder_pan',PAN,(0,0,-1)),('shoulder_lift',LIFT,(0,1,0)),('elbow_flex',ELB,(0,1,0)),('wrist_flex',WR,(0,1,0)),('wrist_roll',(293.2,0,ROLLZ),(-1,0,0)),('gripper',GR,(0,-1,0))]
 A=[]   # (name, link index 0..6, material, solid)
@@ -33,8 +33,32 @@ def split(n,l,w,L,o,ang): # white link with a graphite joint end
     k=cq.Workplane('XY').box(200,120,120).translate((L-25+100,0,0)); g=cq.Workplane('XY').box(1.0,120,120).translate((L-25.5,0,0))
     add(n,l,'white',place(w.cut(k).cut(g),o,ang)); add(n+' joint end',l,'graphite',place(w.intersect(k),o,ang))
 # 0 pod (fixed)
-pod=cq.Workplane('XZ',origin=(0,0,0)).moveTo(0,-2.4).lineTo(47,-2.4).lineTo(47,8).spline([(43.5,40),(42.5,63)],includeCurrent=True).lineTo(0,63).close().revolve(360,(0,0,0),(0,1,0)).translate((PAN[0],0,0))
-pod=tryfillet(pod,'>Z',(4,3)); add('Shoulder pod',0,'white',pod)
+# Shoulder mount: leans the whole arm 45 degrees forward. Drawn standing on its pod (robot coordinates, left arm), then turned into arm coordinates.
+LEAN=45; COLLAR=(95.,100.,335.); POD=(75.,100.)
+def mount(y=100): # arm coordinates -> robot coordinates, 4x4
+    t=math.radians(LEAN);c,s=math.cos(t),math.sin(t);R=np.array([[c,0,s],[0,1,0],[-s,0,c]]);M=np.eye(4);M[:3,:3]=R;M[:3,3]=np.array([COLLAR[0],y,COLLAR[2]])-R@np.array(PAN);return M
+def to_robot(w,y=100): return w.translate(tuple(-v for v in PAN)).rotate((0,0,0),(0,1,0),LEAN).translate((COLLAR[0],y,COLLAR[2]))
+def to_arm(w,y=100): return w.translate((-COLLAR[0],-y,-COLLAR[2])).rotate((0,0,0),(0,1,0),-LEAN).translate(PAN)
+def _env(g): # outer envelope shrunk by g
+    q=cq.Workplane('XY',origin=(*POD,296.2)).circle(47-g).extrude(15.8).union(cq.Workplane('XY').sphere(47-g).translate((*POD,312)))
+    cone=cq.Workplane('XZ').moveTo(0,-48+g).lineTo(46.6-g,-48+g).spline([(43.5-g,-18),(42.5-g,.6)],includeCurrent=True).lineTo(0,.6).close().revolve(360,(0,0,0),(0,1,0))
+    q=q.union(cone.rotate((0,0,0),(0,1,0),LEAN).translate(COLLAR))
+    q=q.cut(cq.Workplane('XY').box(300,300,100).translate((0,0,50.6)).rotate((0,0,0),(0,1,0),LEAN).translate(COLLAR))  # nothing above the collar
+    return q.cut(cq.Workplane('XY').box(300,300,100).translate((*POD,246.2)))
+_out=_env(0)
+# hollow: G mm walls, a floor that bolts to the pod, a 9 mm collar plate that holds the servo. Cut in two simple pieces, then checked.
+G=4.; FLOOR=9.
+def _trim(w): # keep the cavity above the floor and under the collar plate
+    w=w.cut(cq.Workplane('XY').box(400,400,100).translate((*POD,296.2+FLOOR-50)))
+    return w.cut(cq.Workplane('XY').box(400,400,200).translate((0,0,-8.4+100)).rotate((0,0,0),(0,1,0),LEAN).translate(COLLAR))
+_c1=_trim(cq.Workplane('XY',origin=(*POD,290)).circle(47-G).extrude(22).union(cq.Workplane('XY').sphere(47-G).translate((*POD,312))))
+_c2=_trim(cq.Workplane('XZ').moveTo(0,-48+G).lineTo(46.6-G,-48+G).lineTo(43-G,-18).lineTo(42.5-G,.6).lineTo(0,.6).close().revolve(360,(0,0,0),(0,1,0)).rotate((0,0,0),(0,1,0),LEAN).translate(COLLAR))
+_m=_out.cut(_c1).cut(_c2)
+_m=_m.cut(to_robot(cq.Workplane('XY').box(46.0,25.4,45).translate((26.3,0,48.5))))          # servo slot, drops in from the collar
+for dx,dy in((-31,-14),(-31,14),(24,-28),(24,28)): _m=_m.cut(cq.Workplane('XY',origin=(POD[0]+dx,POD[1]+dy,290)).circle(1.7).extrude(20))   # M3 screws into the pod
+_m=_m.cut(cq.Workplane('XY',origin=(POD[0]+4,POD[1],290)).circle(10).extrude(20))                # servo and camera cables
+_m=_m.cut(cq.Workplane('YZ',origin=(20,POD[1],313)).circle(6.5).extrude(26))                  # arm cables come in at the back
+add('Shoulder mount',0,'white',to_arm(_m))
 add('Shoulder ring',0,'orange',cq.Workplane('XY',origin=(PAN[0],0,63.2)).circle(40.4).extrude(2.2))
 # 1 turret
 tb=cq.Workplane('XY',origin=(PAN[0],0,65.8)).circle(42).extrude(8.5); tb=tryfillet(tb,'>Z',(4,3))

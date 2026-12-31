@@ -97,7 +97,13 @@ def onup(a,z,w,h,d,r=0,out=0):
 SH=[(75,100),(75,-100)]
 for x,y in SH:
     c=cq.Workplane('XZ').moveTo(0,186).lineTo(18,186).spline([(47,232)],tangents=[(1,.12),(0,1)],includeCurrent=True).lineTo(47,296).lineTo(0,296).close().revolve(360,(0,0,0),(0,1,0)).translate((x,y,0))
-    ci=cq.Workplane('XY',origin=(x,y,238)).circle(44).extrude(55); up=up.union(c.cut(ci).cut(hexs(AP-3,178,287.6,25,2.0)))
+    ci=cq.Workplane('XY',origin=(x,y,238)).circle(43).extrude(46); up=up.union(c.cut(ci).cut(hexs(AP-3,178,287.6,25,2.0)))
+    up=up.union(cq.Workplane('XY',origin=(x,y,284)).circle(46.9).extrude(12))
+    up=up.union(cq.Workplane('XZ').moveTo(46.9,258).lineTo(46.9,284.5).lineTo(30,284.5).lineTo(42.5,258).close().revolve(360,(0,0,0),(0,1,0)).translate((x,y,0)))   # gusset ring under it. 12 mm cap, also inside the body: the arm bolts to it
+# each pod's 12 mm cap takes the shoulder mount: four M3 screws and a cable hole
+for x,y in SH:
+    up=up.cut(cq.Workplane('XY',origin=(x+4,y,270)).circle(10).extrude(30))
+    for dx,dy in((-31,-14),(-31,14),(24,-28),(24,28)): up=up.cut(cq.Workplane('XY',origin=(x+dx,y+dy,270)).circle(1.35).extrude(30)).cut(cq.Workplane('XY',origin=(x+dx,y+dy,250)).circle(3.3).extrude(36))
 up=up.cut(onup(0,232,104,18,12,8.6,4)); up=up.cut(onup(180,232,122,76,12,14,4))
 for a in(120,240):
     for k in range(7): up=up.cut(onup(a,234,3.4,58,12,1.6,4).rotate((0,0,0),(0,0,1),-a).translate((0,(k-3)*13,0)).rotate((0,0,0),(0,0,1),a))
@@ -139,7 +145,7 @@ bx=-46
 add('Neck foot','white',cq.Workplane('XY',origin=(bx,0,296)).circle(19).workplane(offset=30).circle(10.6).loft().edges('<Z').fillet(1.5))
 add('Neck ring','orange',cq.Workplane('XY',origin=(bx,0,326)).circle(10.8).extrude(2.4))
 add('Neck','black',cq.Workplane('XY',origin=(bx,0,300)).circle(8.5).extrude(322))
-def H(q): return q.rotate((0,0,0),(0,1,0),32).translate((bx+10,0,640))
+def H(q): return q.rotate((0,0,0),(0,1,0),45).translate((bx+10,0,640))
 hd=cq.Workplane('XY').box(50,104,52).edges('|X').fillet(20).edges('<X').fillet(12).edges('>X').fillet(4)
 add('Head shell','white',H(hd.cut(cq.Workplane('XY').box(6,92,40).translate((24,0,0)).edges('|X').fillet(15))))
 add('Head visor','gloss',H(cq.Workplane('XY').box(3.4,91.4,39.4).edges('|X').fillet(14.8).translate((23.2,0,0))))

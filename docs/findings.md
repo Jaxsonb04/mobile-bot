@@ -10,7 +10,15 @@ December 30, 2026 · Mobile robot
 
 - **Expected:** The robot was designed to pick tools off a 30 cm bench, with its shoulders level with the bench top.
 - **Found:** Its job is now picking up trash from the floor. By calculation, the fingertips of the first design stop about 10 cm above it.
-- **Changed:** The shoulders will lean 45° forward and the head camera will point further down. By calculation, that puts the fingertips on the floor from about 3 to 23 cm in front of the bumper. Nothing on the robot had been printed yet, so the change costs drawing time only.
+- **Changed:** The shoulders now lean 45° forward and the head camera points further down. By calculation, the hands reach the floor from 3 to 23 cm past the bumper. Nothing had been printed yet, so the change cost drawing time only.
+
+## The shoulder mount would have broken
+
+December 30, 2026 · Mobile robot
+
+- **Expected:** A hand calculation said the new leaning mount was strong enough.
+- **Found:** A stress simulation showed it breaking at 12% of the test load, because its wall had thin spots. The body under it was too weak as well.
+- **Changed:** Both were redesigned. In the simulation they now hold about twice the test load. That is an estimate for a typical print, so I'll pull-test a real one before trusting it.
 
 ## The finished drawing still had parts that didn't fit
 
@@ -25,7 +33,7 @@ December 30, 2026 · Mobile robot
 December 30, 2026 · Mobile robot
 
 - **Expected:** The battery sits low, so the robot should be steady in any pose.
-- **Found:** By calculation, reaching forward with both arms and 300 g in each hand, it could tip on an 8° slope. With the arms folded, that rises to 21°.
+- **Found:** By calculation, reaching forward with both arms and 300 g in each hand, it could tip on a 7° slope. With the arms folded, that rises to 20°.
 - **Changed:** It drives only with its arms folded. That becomes a rule in the software.
 
 ## The E-stop left the arms running
@@ -58,7 +66,7 @@ December 29, 2026 · Mobile robot
 
 - **Expected:** Pick tools off a desk, as the fixed arm does.
 - **Found:** The arm sits on a small, low base. A normal table top is out of its reach.
-- **Changed:** The job now uses a bench about 30 cm high, and the shoulders were later placed level with it. The job has since moved to the floor, which brings its own reach problem.
+- **Changed:** The job now uses a bench about 30 cm high, and the shoulders were later placed level with it. The job has since moved to the floor, so the shoulders now lean forward.
 
 ## Same joints, different zero
 

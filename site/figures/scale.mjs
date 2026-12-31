@@ -51,8 +51,8 @@ export const model = (k, G, lib) => {
 export const card = {
   title: "How training survives a lost machine",
   hint: "Select a machine to pull it out. With the keyboard, press Enter.",
-  caption: "Four machines each work on part of the data, then agree on one update before the next step. If one drops out, the job can't continue as it was. It reloads the last saved copy, the orange posts, and carries on with the machines that are left.",
-  label: "Four computer cabinets joined by cables to a hub. In front of them a carriage moves along a rail, and orange posts rise at each saved point.",
+  caption: "Four machines each work on part of the data, then agree on one update before the next step. If one drops out, the job can't continue as it was. It reloads the last saved copy, the clay-colored posts, and carries on with the machines that are left.",
+  label: "Four computer cabinets joined by cables to a hub. In front of them a carriage moves along a rail, and clay-colored posts rise at each saved point.",
 };
 export const build = (m) => { const g = m.K.g, on = [1, 1, 1, 1]; return m.back() + g("cabs", on.map((_, i) => m.cabinet(i, 1, 0)).join("")) + g("cables", m.cables(on, true)) + g("hub", m.hub(0.6)) + m.rail() + g("progress", m.progress(0.47)); };
 export const live = (m, io) => {

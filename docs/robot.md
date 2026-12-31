@@ -6,20 +6,21 @@
 
 Two arms on a small base with three wheels. It finds a piece of trash on the floor, picks it up and drops it in a bin. The arms keep the joint layout and servos of the SO-101 from the [first project](https://github.com/Jaxsonb04/so101-pi05), in printed bodies of my own.
 
-This is the first design, as of December 30, 2026. It was drawn for a low bench. The shoulders will now lean forward so the arms can [reach the floor](../hardware/cad/floor-reach.md). The picture is a render, and none of the base is built. The CAD source and measurements are in [hardware/cad](../hardware/cad).
+This is the design as of December 30, 2026. The shoulders lean 45° forward so the arms can [reach the floor](../hardware/cad/floor-reach.md). The picture is a render, and none of the base is built. The CAD source and measurements are in [hardware/cad](../hardware/cad).
 
 ## At a glance
 
 | | |
 | --- | --- |
 | **Job** | Find a piece of trash on the floor, pick it up, drive to a trash bin, drop it in |
-| **Size** | 388 mm wide, 345 mm long, 671 mm tall in the first design (from the 3D design, not yet measured) |
-| **Weight** | About 10.8 kg (calculated, not yet tested) |
+| **Size** | 388 mm wide, 345 mm long and 671 mm tall. About 470 mm long with the arms folded for driving (from the 3D design, not yet measured) |
+| **Weight** | About 11.1 kg (calculated, not yet tested) |
 | **Base** | Three 4-inch omni wheels, so it can move in any direction and turn on the spot |
 | **Wheel motors** | Three brushless actuators with the gears, encoder and driver in one unit |
 | **Top speed** | About 1.1 m/s (calculated, not yet tested) |
 | **Arms** | Two matching arms in my own printed bodies, each with five joints and a gripper. They keep the joint layout and servos of the SO-101 |
-| **Reach** | The first design stops about 10 cm above the floor. The new leaning shoulders are being drawn |
+| **Reach** | The floor from 3 to 23 cm past the bumper, and a bin up to 35 cm tall (calculated, not yet tested) |
+| **Tipping** | On a 20° slope with the arms folded, or 7° with both stretched out and holding 300 g each (calculated, not yet tested) |
 | **Power** | 24 V LiFePO4 battery, fused at the pack |
 | **Stopping** | Hard-wired E-stop that cuts the wheels and the arms, plus a PLC that can only take motor power away |
 | **Network** | CAN at 1 Mbps to the wheels |
@@ -56,7 +57,7 @@ This is the first design, as of December 30, 2026. It was drawn for a low bench.
 - **It cuts the arms too.** The arms get their power after the same relay, so they drop when the button is pressed. Hands stay out from under them.
 - **The PLC can only take power away.** It brings the motors up in order, checks that the relay really opened and closed, watches the voltages and the computer's heartbeat, and stays off after a fault until someone presses reset. It is an ordinary controller, not a safety-rated one.
 - **The wheels stop on silence.** If commands stop arriving, each wheel actuator is set to stop by itself. This gets tested on the bench first.
-- **It drives with its arms folded.** With both arms stretched out it could tip on an 8° slope. Folded, that rises to 21°. Both are calculated.
+- **It drives with its arms folded.** With both arms stretched out it could tip on a 7° slope. Folded, that rises to 20°. Both are calculated.
 
 ## Every major part
 

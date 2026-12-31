@@ -1,6 +1,7 @@
 ---
 date: 2026-11-10
 title: First full pass
+photo: arm-first-pass-wide.jpg | 1280 | 480 | Overhead and wrist camera views of the arm putting tools into a box | The overhead and wrist cameras during the run
 project: Robot arm
 ---
 The arm put all four tools into the toolbox by itself in 41 seconds, with no help.

@@ -2,7 +2,7 @@
 
 # Roadmap
 
-Status as of December 30, 2026: **0 of 23 pass tests met.** No part of the mobile base exists yet. The pictures are renders of the first 3D design, from before the arm mounts change, and every number about it is a target or a calculation.
+Status as of December 30, 2026: **0 of 23 pass tests met.** No part of the mobile base exists yet. The pictures are renders of the 3D design, and every number about it is a target or a calculation.
 
 ## Phase 1: One wheel
 
@@ -111,7 +111,7 @@ Finished when:
 | --- | --- | --- | --- |
 | January 2027 | Write my own code to spin a motor | Neural network basics, homework 1 | The motor turns on my own code |
 | February | Control it over CAN, compare it with the finished actuator | Homework 1 in JAX | One wheel holds its speed within 5% and stops if the cable is pulled |
-| March | E-stop and safe motor power for one wheel | Start my JAX training pipeline | The E-stop cuts motor power 20 times out of 20 |
+| March | E-stop and fused motor power for one wheel | Start my JAX training pipeline | The E-stop cuts motor power 20 times out of 20 |
 | April | Drive one actuator from ROS 2 on the Pi | Save and resume, homework 3 | A killed training run resumes with matching loss |
 | May | Three actuators on one CAN bus, frame CAD, start my motor board | Four processes on my Mac, homework 2 | All three motors stop when the CAN cable is pulled |
 | June | Print the frame and hubs, assemble the base, finish the board design | Simulate the base, train PPO, first rented GPU hours | All three wheels turn the right way with the base off the floor |
@@ -139,6 +139,8 @@ Finished when:
 ## What could go wrong
 
 - **The first motor board may not work.** Phase 3 allows time for a second version. The bought board keeps the robot running until mine passes.
-- **The arms have to reach the floor.** The first design stopped about 10 cm short, by calculation. Leaning the shoulders forward fixes that on paper. The strength of the leaning mounts and the cable path through them still have to be checked.
+- **The shoulder mounts are only strong in a simulation.** They pass it with about twice the strength they need, but that is an estimate for a typical print. One gets pull-tested before I trust it.
+- **The hands lead the robot.** Folded, they sit about 13 cm ahead of the bumper, above what the LiDAR sees and what the bumpers touch. It has to drive slowly and keep its distance from tables, people and pets.
+- **The arms can hit the body.** Some bent poses push a hand into the shoulder. Joint limits alone don't stop that, so the software needs a collision check.
 - **Learning from its own runs may not beat the first policy.** The result still counts if the comparison is fair, so the pass test asks for the comparison and not the win.
 - **The hours are estimates.** The dates assume about 12 hours a week, with about ten weeks of slack. Buying parts a few at a time already moved the end of version 1 to March 2028. I'll compare the plan with my real pace after phase 1 and move them if needed.

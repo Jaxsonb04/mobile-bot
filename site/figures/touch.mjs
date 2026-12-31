@@ -62,7 +62,7 @@ export const model = (k, G, lib) => {
   return { K, back, probe, gauge, W, H };
 };
 export const card = {
-  title: "How a soft fingertip feels a tool slip",
+  title: "How a soft fingertip feels something slip",
   hint: "Move down to press harder and sideways to pull the tool. The arrow keys work too.",
   caption: "The printed fingertip squashes and leans when it is touched. Magnets inside move with it, and sensors on the board below measure the change. Pressing and pulling move the magnets in different ways, so a slip shows up before the tool falls.",
   label: "A soft layered fingertip on a circuit board, under a test stand that presses a tool handle onto it. Orange magnets sit inside the layers. Three gauges show the magnetic field along three directions.",

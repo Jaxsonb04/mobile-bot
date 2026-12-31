@@ -4,24 +4,24 @@ I built a [robot arm that puts tools away on its own](https://github.com/Jaxsonb
 
 <p align="center">
   <img src="media/robot.jpg" width="460" alt="Render of the robot: a white six-sided body on three omni wheels, two jointed arms at the front, and a camera head on a thin neck"><br>
-  <sub>A render of the first design. The shoulders will lean forward to reach the floor, and the base isn't built yet.</sub>
+  <sub>A render of the design. The base isn't built yet.</sub>
 </p>
 
 ## Where it stands
 
-**December 30, 2026: the first design is done, and nothing on the base is built yet.** 0 of 23 pass tests are met. Every number about the robot is a target or a calculation.
+**December 30, 2026: the design is finished, and nothing on the base is built yet.** 0 of 23 pass tests are met. Every number about the robot is a target or a calculation.
 
 | | |
 | --- | --- |
-| **Done** | Two robot arms built from parts, with one putting tools away on its own. A first design of the whole robot in 3D. A six-phase plan with measurable pass tests. |
-| **Now** | Leaning the shoulders 45° forward, so the arms [reach the floor](hardware/cad/floor-reach.md). Then the last open sizes: a wheel, the camera boards and the Raspberry Pi need measuring by hand, and the E-stop and motor relay need choosing. |
+| **Done** | Two robot arms built from parts, with one putting tools away on its own. A 3D design of the whole robot whose arms [reach the floor](hardware/cad/floor-reach.md), by calculation. A six-phase plan with measurable pass tests. |
+| **Now** | The last open sizes: a wheel, the camera boards and the Raspberry Pi need measuring by hand, and the E-stop and motor relay need choosing. |
 | **Next** | Phase 1, planned to start January 4, 2027: one brushless motor on the bench, turned by my own control code. |
 
 ## The robot
 
 It finds a piece of trash on the floor, picks it up, drives to a trash bin and drops it in.
 
-- **Arms:** two matching arms in my own printed bodies, keeping the joints and servos of the SO-101.
+- **Arms:** two matching arms on shoulders that lean 45° forward, in my own printed bodies, keeping the joints and servos of the SO-101.
 - **Base:** three omni wheels on brushless actuators, 24 V power, CAN bus.
 - **Brain:** a Raspberry Pi 5 with ROS 2, a LiDAR for mapping, and three cameras.
 - **Stopping:** a hard-wired E-stop that cuts the wheels and arms, and a PLC that can only take motor power away.
@@ -55,7 +55,7 @@ Phases 2, 3 and 5 overlap. A phase ends when its tests pass, not when the date a
 | [docs/roadmap.md](docs/roadmap.md) | Six phases, their goals and pass tests, the plan month by month, then version 2 |
 | [docs/findings.md](docs/findings.md) | What I expected, what I found and what changed, including where I was wrong |
 | [log/](log/) | Dated work log |
-| [hardware/cad/](hardware/cad/) | The robot's CAD as Python (CadQuery), with STEP files, measurements and the floor-reach check |
+| [hardware/cad/](hardware/cad/) | The robot's CAD as Python (CadQuery), with STEP files, measurements, the floor-reach check and the stress simulation |
 | [hardware/leader-arms.md](hardware/leader-arms.md) | The arm I move by hand to teach the robot, and how it's calibrated |
 | [site/](site/) | The project website. `npm i && npm run build`, then open `dist/` through a web server |
 | [hardware/phase-1-parts.md](hardware/phase-1-parts.md) | Parts for the first wheel, and the limits to respect |

@@ -15,10 +15,15 @@ const pt = (m, p) => [m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12], m[1]*p[0]+m[5]*p[1]+m
 const inv = m => { const r = [m[0],m[4],m[8],0, m[1],m[5],m[9],0, m[2],m[6],m[10],0, 0,0,0,1], p = pt(r, [m[12],m[13],m[14]]); r[12] = -p[0]; r[13] = -p[1]; r[14] = -p[2]; return r; };
 // ---------- the robot's own numbers (mm, degrees), the same as in the CAD
 const JOINTS = [['pan',[38.8,0,62.4],[0,0,-1]], ['lift',[69.2,0,116.6],[0,1,0]], ['elbow',[97.2,0,229.2],[0,1,0]], ['wrist',[232.1,0,234.4],[0,1,0]], ['roll',[293.2,0,234.4],[-1,0,0]], ['grip',[316.6,0,255.5],[0,-1,0]]];
-const ARM = [[36.2,100,298.4],[36.2,-100,298.4]], WHEEL = [60,180,300], WR = 172, WZ = 50.8;
+const LEAN = 45, COLLAR = [95,100,335], WHEEL = [60,180,300], WR = 172, WZ = 50.8;
+const ARM = [1,-1].map(s => mul(T(COLLAR[0], s*COLLAR[1], COLLAR[2]), mul(rot([0,1,0], LEAN*RAD), T(...JOINTS[0][1].map(x => -x))))); // each arm's mount leans forward
 const fk = q => { const M = [I()]; JOINTS.forEach(([, o, k], i) => M.push(mul(M[i], about(o, k, q[i] * RAD)))); return M; };
-const FOLD = [0,-66,60,40,0,20], UP = [0,-14.7,16.8,87.9,0,52], DOWN = [0,-10.4,33.3,67.2,0,52], LIFT = [0,-22.2,18.3,88.2,0,33];
-const HEX = { white:'EDEAE3', graphite:'4A4F55', orange:'F0601F', rubber:'2B2D30', black:'33363A', gloss:'24272B', alu:'B9BDC2', navy:'2F4A85', teal:'0E7F87', bone:'D9D6CC', grey:'8D9298', pcb:'1C7A48', pcbblue:'2A5BB0', yellow:'F2B90C', red:'C81414', green:'1C9A4B', blue:'1F5FD0', smoke:'4A5058', light:'FFB670', lens:'1D3D78', wood:'D6BC93', card:'CDB795', block:'F0601F' };
+const FOLD = [0,-85,44,88,0,10], SLUMP = [0,-40,60,60,0,10];
+// pick-up poses for the left arm, checked for collisions against the CAD. The right arm mirrors them
+const READY = [-34,-89.7,35,63.8,0,45], ABOVE = [-24.4,2.4,24.3,28.8,0,85], OVERBIN = [28.6,-85.7,30.1,62.7,0,45];
+const GRAB = [{ q:[-18.3,53.2,-6.5,-1.3,0,85], shut:50, at:mul(T(275,214,33.3), mul(rot([0,0,1], 13*RAD), rot([1,0,0], -90*RAD))) }, { q:[-18.5,59.3,-14.5,-.3,0,70], shut:44, at:T(269,-217,27) }];
+const BIN = { x:325, y:0, r:112, h:280 };
+const HEX = { white:'EDEAE3', graphite:'4A4F55', orange:'F0601F', rubber:'2B2D30', black:'33363A', gloss:'24272B', alu:'B9BDC2', navy:'2F4A85', teal:'0E7F87', bone:'D9D6CC', grey:'8D9298', pcb:'1C7A48', pcbblue:'2A5BB0', yellow:'F2B90C', red:'C81414', green:'1C9A4B', blue:'1F5FD0', smoke:'4A5058', light:'FFB670', lens:'1D3D78', card:'CDB795', can:'D8432B', paper:'F1EEE6', bin:'7C858D' };
 const rgb = h => [0,2,4].map(i => parseInt(h.slice(i, i+2), 16) / 255);
 // where each part goes when the robot is taken apart
 function offset(n, l, side) {
@@ -51,13 +56,13 @@ const VIEWS = {
   drive:   { lit:/^(Omni|Wheel|Motor b)/, apart:0, az:38, el:27, scene:'drive', box:[-330,330,-330,330,0,560] },
   wheel:   { lit:/^(Omni wheel 1|Wheel (cap|rollers|hub|actuator|guard) 1|Motor bracket 1)$/, apart:.62, az:96, el:16, scene:'wheel', box:[-60,260,-30,360,0,300] },
   power:   { lit:/^(24 V|Battery s|Strap|Main fuse|Motor relay|PLC|Terminal|DIN|12 V|Pi 5 V|(Left|Right) arm supply|E-stop|Start|Reset|Wheel actuator)/, apart:1, az:148, el:20, scene:'power', links:'power' },
-  map:     { lit:/^(LiDAR (base|head)|Upper bumper|Lower bumper)/, apart:0, az:128, el:33, scene:'map', bench:1, box:[-430,560,-500,500,0,330] },
+  map:     { lit:/^(LiDAR (base|head)|Upper bumper|Lower bumper)/, apart:0, az:128, el:33, scene:'map', trash:1, box:[-430,560,-500,500,0,330] },
   brain:   { lit:/^(Raspberry|Pi c|CAN|USB|Motion|(Left|Right) arm servo|PLC, |LiDAR (base|head)|Head (camera|visor)|Wrist camera|Wheel actuator)/, apart:1, az:28, el:22, scene:'fold', links:'data' },
-  arms:    { lit:new RegExp('^(' + arms + ')'), apart:0, az:42, el:20, scene:'pick', bench:1, box:[-120,420,-330,330,190,680] },
-  see:     { lit:/^(Head|Neck|Wrist camera)/, apart:0, az:58, el:22, scene:'pick', bench:1, cones:1, box:[-120,460,-330,330,190,690] },
-  touch:   { lit:/finger/i, apart:0, az:62, el:12, scene:'pick', bench:1, box:[120,380,20,250,290,480] },
-  train:   { lit:/^(Raspberry|Pi c|CAN|USB|Head camera|Head visor|Wrist camera)/, apart:0, az:35, el:17, scene:'pick', bench:1, box:[-260,420,-330,330,0,680] },
-  all:     { lit:/./, apart:0, az:44, el:19, scene:'pick', bench:1, box:[-260,430,-340,340,0,680] },
+  arms:    { lit:new RegExp('^(' + arms + ')'), apart:0, az:42, el:20, scene:'pick', trash:1, box:[-150,450,-300,300,0,560] },
+  see:     { lit:/^(Head|Neck|Wrist camera)/, apart:0, az:58, el:22, scene:'pick', trash:1, cones:1, box:[-150,680,-380,380,0,690] },
+  touch:   { lit:/finger/i, apart:0, az:62, el:12, scene:'pick', trash:1, box:[150,380,90,330,0,210] },
+  train:   { lit:/^(Raspberry|Pi c|CAN|USB|Head camera|Head visor|Wrist camera)/, apart:0, az:35, el:17, scene:'pick', trash:1, box:[-260,450,-330,330,0,680] },
+  all:     { lit:/./, apart:0, az:44, el:19, scene:'pick', trash:1, box:[-260,460,-340,340,0,680] },
 };
 const LINKS = {
   power: [ ['24 V battery','Main fuse box'], ['Main fuse box','Motor relay','sw'], ['Motor relay','Wheel actuator 1','sw'], ['Motor relay','Wheel actuator 2','sw'], ['Motor relay','Wheel actuator 3','sw'], ['Motor relay','Left arm supply','sw'], ['Motor relay','Right arm supply','sw'], ['Main fuse box','12 V supply'], ['12 V supply','PLC, Arduino Opta'], ['Main fuse box','Pi 5 V supply'], ['E-stop contacts','Motor relay','sw'], ['PLC, Arduino Opta','Motor relay','sw'] ],
@@ -124,10 +129,16 @@ async function mount(canvas, opt = {}) {
     for (const side of p.l >= 0 ? [1,-1] : [0]) items.push({ name:p.n, link:p.l, side, mesh:m, box:p.b, c, mat:p.m, col:rgb(HEX[p.m]), id:++id, lit:1, tone:.8, hot:0, alpha:1, off:offset(p.n, p.l, side), wheel:/^(Omni wheel|Wheel (cap|rollers|hub)) (\d)/.exec(p.n)?.[3] - 1 });
   }
   const prop = (n, b, mat, x = {}) => { const it = { name:n, prop:1, link:-1, side:0, mesh:boxMesh(...b), box:[b[0],b[2],b[4],b[1],b[3],b[5]], c:[(b[0]+b[1])/2,(b[2]+b[3])/2,(b[4]+b[5])/2], mat, col:rgb(HEX[mat]), id:++id, lit:0, tone:.4, hot:0, alpha:0, off:[0,0,0], ...x }; items.push(it); return it; };
-  const LEGS = [[172,210,-430,-392],[172,210,392,430],[510,548,-430,-392],[510,548,392,430]], BOXES = [[-60,90,330,480],[-430,-310,-60,90],[-140,10,-470,-330]];
-  prop('Bench, 300 mm high', [150,570,-450,450,276,300], 'wood', { bench:1 }); for (const l of LEGS) prop('Bench leg', [...l,0,276], 'graphite', { bench:1 });
+  const lathe = (pr, n = 48, wob = 0) => { const P=[],N=[],F=[]; for (let i = 0; i+1 < pr.length; i++) { const [r0,z0] = pr[i], [r1,z1] = pr[i+1], l = hypot(r1-r0, z1-z0) || 1, nr = (z1-z0)/l, nz = (r0-r1)/l, k = P.length/3; for (let j = 0; j <= n; j++) { const a = j/n*2*PI, c = cos(a), v = sin(a); P.push(r0*c, r0*v, z0, r1*c, r1*v, z1); for (let q = 0; q < 2; q++) N.push(Math.round(127*nr*c), Math.round(127*nr*v), Math.round(127*nz)); if (j < n) { const o = k + j*2; F.push(o, o+2, o+1, o+1, o+2, o+3); } } } return mesh(new Float32Array(P), new Int8Array(N), new Uint16Array(F)); };
+  const crumple = r => { const P=[],N=[],F=[], g = (1+sqrt(5))/2; let V = [[-1,g,0],[1,g,0],[-1,-g,0],[1,-g,0],[0,-1,g],[0,1,g],[0,-1,-g],[0,1,-g],[g,0,-1],[g,0,1],[-g,0,-1],[-g,0,1]], T3 = [[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]].map(f => f.map(i => V[i]));
+    T3 = T3.flatMap(([a,b,c]) => { const m = (p, q) => p.map((x, i) => (x+q[i])/2), d = m(a,b), e = m(b,c), f = m(c,a); return [[a,d,f],[d,b,e],[f,e,c],[d,e,f]]; });
+    const out = p => { const l = hypot(...p), u = p.map(x => x/l), k = r*(.86 + .14*sin(u[0]*7.3 + u[1]*11.1 + u[2]*5.7)); return u.map(x => x*k); };
+    for (const t of T3) { const [a,b,c] = t.map(out), u = b.map((x, i) => x-a[i]), v = c.map((x, i) => x-a[i]), n = [u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]], l = hypot(...n) || 1, k = P.length/3; P.push(...a,...b,...c); for (let i = 0; i < 3; i++) N.push(...n.map(x => Math.round(127*x/l))); F.push(k,k+1,k+2); } return mesh(new Float32Array(P), new Int8Array(N), new Uint16Array(F)); };
+  const BOXES = [[-60,90,330,480],[-430,-310,-60,90],[-140,10,-470,-330]];
   for (const b of BOXES) prop('Box on the floor', [...b,0,190], 'card', { map:1 });
-  const blocks = [1,-1].map(s => prop('Wooden block', [-14,14,-18,18,0,50], 'block', { block:s, pick:1 }));
+  { const { x, y, r, h } = BIN, b = prop('Trash bin, 28 cm tall', [x-r,x+r,y-r,y+r,0,h], 'bin', { trash:1, lit:1 }); b.mesh = lathe([[0,3],[r*.82,3],[r*.82,0],[r-3,h-4],[r,h-4],[r,h],[r-4,h],[r*.82-4,6]]); b.at = T(x, y, 0); }
+  prop('Empty can', [-33,33,-33,33,-61,61], 'can', { trash:1, pick:1, mesh:lathe([[0,-58],[23,-61],[33,-52],[33,50],[27,61],[25,58],[0,58]]) });
+  prop('Crumpled paper', [-27,27,-27,27,-27,27], 'paper', { trash:1, pick:2, mesh:crumple(29) });
   const byName = {}; for (const it of items) { byName[it.name + '|' + it.side] = it; if (!it.side || it.side === 1) byName[it.name] = it; }
   const quad = gl.createVertexArray(); { gl.bindVertexArray(quad); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW); for (const q of [edge, down]) { const l = gl.getAttribLocation(q.p, 'p'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0); } }
   const floorMesh = mesh(new Float32Array([-1600,-1600,0,1600,-1600,0,1600,1600,0,-1600,1600,0]), new Int8Array([0,0,127,0,0,127,0,0,127,0,0,127]), new Uint16Array([0,1,2,0,2,3]));
@@ -146,19 +157,21 @@ async function mount(canvas, opt = {}) {
   // ---------- state
   const still = matchMedia('(prefers-reduced-motion: reduce)'); let theme = { bg:[.984,.984,.98], paper:[1,1,1], ink:[.13,.13,.15], dark:0 };
   let name = 'robot', V = VIEWS.robot, clock = 0, sceneT = 0, last = 0, dirty = true, seen = true, playing = true, picked = null, hover = null, stopped = false, stopT = 0, raf = 0;
-  const S = { apart:0, wantApart:0, az:35, el:17, wAz:35, wEl:17, frame:null, wheel:[0,0,0], rpm:[0,0,0], body:[0,0,0], bodyW:0, q:[[...FOLD],[...FOLD]], bench:0, map:0, pick:0, routes:0, cones:0, run:1, press:0, scan:0, hits:[], zoom:1 };
+  const S = { apart:0, wantApart:0, az:35, el:17, wAz:35, wEl:17, frame:null, wheel:[0,0,0], rpm:[0,0,0], body:[0,0,0], bodyW:0, q:[[...FOLD],[...FOLD]], trash:0, map:0, show:[1,1], routes:0, cones:0, run:1, press:0, scan:0, hits:[], zoom:1 };
   const lerpQ = (a, b, t) => a.map((x, i) => mix(x, b[i], ease(t))), withPan = (q, p, g) => { q = [...q]; q[0] = p; if (g != null) q[5] = g; return q; };
-  // pick a block, set it down 40 degrees further out, then run the same path backwards, for ever
-  const PICKT = 9.2; function pickPose(t, s) {
-    const out = -40 * s, K = [[0,withPan(UP,0)],[.9,withPan(DOWN,0)],[1.4,withPan(DOWN,0,33)],[2.3,withPan(LIFT,0)],[3.3,withPan(LIFT,out)],[4.1,withPan(DOWN,out,33)],[4.5,withPan(DOWN,out)],[5.2,withPan(UP,out)]];
-    let i = 0; while (i < K.length-2 && t > K[i+1][0]) i++; const q = lerpQ(K[i][1], K[i+1][1], (t-K[i][0])/(K[i+1][0]-K[i][0])); return q; }
-  function pick(t, s) { t = ((t % (2*PICKT/1.6)) + 2*PICKT/1.6) % (2*PICKT/1.6); const half = PICKT/1.6, u = clamp((t < half ? t : 2*half - t) - .25, 0, 5.2); const q = pickPose(u, s), o = ARM[s > 0 ? 0 : 1], base = T(...o);
-    const at = u => mul(base, fk(pickPose(u, s))[5]), A = T(249, o[1], 300), g = inv(at(1.4)); const B = u < 1.4 ? A : mul(mul(at(min(u, 4.1)), g), A); return { q, B, u }; }
+  // one arm picks up its piece of trash, lifts it, turns and drops it in the bin, then the other arm does the same
+  const HALF = 5.9, SHUT = 2, LET = 4.7; const side = (q, s) => { q = [...q]; q[0] *= s; return q; };
+  function pickPose(u, s) { const G = GRAB[s > 0 ? 0 : 1], g = (q, x) => { q = [...q]; q[5] = x; return q; };
+    const K = [[0,READY],[.9,ABOVE],[1.6,G.q],[SHUT+.1,g(G.q,G.shut)],[2.9,g(ABOVE,G.shut)],[3.7,g(READY,G.shut)],[4.5,g(OVERBIN,G.shut)],[4.95,g(OVERBIN,66)],[5.6,READY]];
+    let i = 0; while (i < K.length-2 && u > K[i+1][0]) i++; return side(lerpQ(K[i][1], K[i+1][1], (u-K[i][0])/(K[i+1][0]-K[i][0])), s); }
+  function pick(t, s) { const u = ((t + (s > 0 ? 0 : HALF)) % (2*HALF) + 2*HALF) % (2*HALF), G = GRAB[s > 0 ? 0 : 1], A = G.at, hand = u => mul(ARM[s > 0 ? 0 : 1], fk(pickPose(u, s))[5]);
+    let B = A, show = 1; if (u > SHUT) { B = mul(mul(hand(min(u, LET)), inv(hand(SHUT))), A); if (u > LET) { const d = u - LET, c0 = [0,0,0], c = pt(B, c0), f = clamp(d/.2), low = s > 0 ? 72 : 38; B = [...B]; B[12] += (BIN.x - c[0])*f; B[13] += (BIN.y - c[1])*f; B[14] += max(low, c[2] - 4905*d*d) - c[2]; } show = u < 7.6 ? 1 : u < 8.1 ? 1 - (u-7.6)/.5 : u < 8.5 ? 0 : clamp((u-8.5)/.5); if (u > 8.1) B = A; }
+    return { q:pickPose(u, s), B, show }; }
   const drivePath = t => { const w = .9, r = 105; return [r*cos(w*t) - r*.0, r*sin(w*t), .55*sin(.45*t)]; };
   function update(dt, now) {
     const k = still.matches ? 1 : 1 - exp(-dt*4.2), kk = still.matches ? 1 : 1 - exp(-dt*3), mv = playing && !still.matches; if (mv) { clock += dt; sceneT += dt; } const t = still.matches ? 2.8 : sceneT, sc = V.scene;
     S.apart += (S.wantApart - S.apart)*kk; S.az += (S.wAz - S.az)*k; S.el += (S.wEl - S.el)*k;
-    S.bench += ((V.bench ? 1 : 0) - S.bench)*k; S.map += ((sc === 'map' ? 1 : 0) - S.map)*k; S.pick += ((sc === 'pick' ? 1 : 0) - S.pick)*k; S.routes += ((V.links && S.apart > .7 ? 1 : 0) - S.routes)*k; S.cones += ((V.cones ? 1 : 0) - S.cones)*k;
+    S.trash += ((V.trash ? 1 : 0) - S.trash)*k; S.map += ((sc === 'map' ? 1 : 0) - S.map)*k; S.routes += ((V.links && S.apart > .7 ? 1 : 0) - S.routes)*k; S.cones += ((V.cones ? 1 : 0) - S.cones)*k;
     // drive
     let body = [0,0,0], vel = [0,0,0]; const run = sc === 'power' ? (stopped ? 0 : 1) : 1; S.run += (run - S.run)*(1 - exp(-dt*7)); S.press += ((stopped ? 1 : 0) - S.press)*(1 - exp(-dt*18));
     if (sc === 'drive') { body = drivePath(t); const a = drivePath(t-.01), b = drivePath(t+.01); vel = body.map((_, i) => (b[i]-a[i])/.02); if (still.matches) body = [0,0,0]; }
@@ -166,21 +179,21 @@ async function mount(canvas, opt = {}) {
     const yaw = S.body[2], vb = [cos(yaw)*vel[0]+sin(yaw)*vel[1], -sin(yaw)*vel[0]+cos(yaw)*vel[1]];
     WHEEL.forEach((a, i) => { a *= RAD; let w = -((-sin(a)*vb[0] + cos(a)*vb[1]) + WR*vel[2]) / WZ; if (sc === 'wheel') w = i ? 0 : 3.2; if (sc === 'power') w = 3.2*S.run; if (mv) S.wheel[i] += w*dt; S.rpm[i] = w*60/(2*PI); });
     // arms
-    for (const s of [0,1]) { const side = s ? -1 : 1, r = pick(t + (s ? 0 : .8) + (s ? PICKT/1.6 : 0), side); let g = sc === 'pick' ? r.q : FOLD; if (sc === 'power' && stopped) g = [0,-66+S.press*0,60,95,0,20];
-      S.q[s] = S.q[s].map((x, i) => sc === 'pick' && sceneT > 1.6 ? g[i] : x + (g[i]-x)*(still.matches ? 1 : 1 - exp(-dt*(stopped ? 5 : 4)))); S['b'+s] = r.B; S.u = r.u; }
+    for (const s of [0,1]) { const sd = s ? -1 : 1, r = pick(max(0, t - .9), sd); let g = sc === 'pick' ? r.q : FOLD; if (sc === 'power' && stopped) g = SLUMP;
+      S.q[s] = S.q[s].map((x, i) => sc === 'pick' && sceneT > 1.6 ? g[i] : x + (g[i]-x)*(still.matches ? 1 : 1 - exp(-dt*(stopped ? 5 : 4)))); S['b'+s] = sc === 'pick' ? r.B : GRAB[s].at; S.show[s] = sc === 'pick' ? r.show : 1; }
     S.scan = mv ? (S.scan + dt*2.6) % (2*PI) : S.scan;
     // which parts are lit
-    for (const it of items) { const l = it.prop ? (it.pick ? 1 : 0) : V.lit.test(it.name) ? 1 : 0; const sel = picked && it.name === picked.name && (it.side === picked.side || !picked.side), h = hover && it.name === hover.name && it.side === hover.side;
-      it.lit += (l - it.lit)*k; it.tone += ((it.prop ? .4 : l ? .95 : .34) - it.tone)*k; it.hot += ((sel ? 1 : h ? .5 : 0) - it.hot)*(1 - exp(-dt*14)); const vis = it.bench ? S.bench : it.map ? S.map : it.pick ? S.pick : 1; it.alpha = vis; }
+    for (const it of items) { const l = it.prop ? (it.trash ? 1 : 0) : V.lit.test(it.name) ? 1 : 0; const sel = picked && it.name === picked.name && (it.side === picked.side || !picked.side), h = hover && it.name === hover.name && it.side === hover.side;
+      it.lit += (l - it.lit)*k; it.tone += ((it.prop ? (it.trash ? .8 : .4) : l ? .95 : .34) - it.tone)*k; it.hot += ((sel ? 1 : h ? .5 : 0) - it.hot)*(1 - exp(-dt*14)); const vis = it.map ? S.map : it.pick ? S.trash*S.show[it.pick-1] : it.trash ? S.trash : 1; it.alpha = vis; }
   }
   // a part's place in the world
   function place() {
     const e = ease(S.apart), base = mul(T(S.body[0], S.body[1], 0), rot([0,0,1], S.body[2])), F = [fk(S.q[0]), fk(S.q[1])];
     for (const it of items) { let m = it.prop ? I() : base; const o = it.off; if (e > 0 && !it.prop) m = mul(m, T(o[0]*e, o[1]*e, o[2]*e));
-      if (it.link >= 0) { const s = it.side > 0 ? 0 : 1; m = mul(m, mul(T(...ARM[s]), F[s][it.link])); }
+      if (it.link >= 0) { const s = it.side > 0 ? 0 : 1; m = mul(m, mul(ARM[s], F[s][it.link])); }
       else if (it.wheel >= 0) { const a = WHEEL[it.wheel]*RAD; m = mul(m, about([0,0,WZ], [cos(a), sin(a), 0], S.wheel[it.wheel])); }
       else if (it.name === 'E-stop button') m = mul(m, T(0,0,-5*S.press)); else if (it.name === 'LiDAR head') m = m;
-      if (it.block) m = S[it.block > 0 ? 'b0' : 'b1'] || I(); it.m = m; }
+      if (it.pick) m = S['b'+(it.pick-1)] || I(); else if (it.at) m = it.at; it.m = m; }
   }
   let R, U, D; function axes() { const a = S.az*RAD, e = S.el*RAD; R = [-sin(a), cos(a), 0]; U = [-cos(a)*sin(e), -sin(a)*sin(e), cos(e)]; D = [cos(a)*cos(e), sin(a)*cos(e), sin(e)]; }
   const dot = (a, b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
@@ -193,12 +206,12 @@ async function mount(canvas, opt = {}) {
   const routes = () => { const out = []; const push = (pts, width, col, dash = 0, speed = 0) => out.push({ pts, width, col, dash, speed }); const OR = [.94,.376,.122], IK = theme.dark ? [.75,.75,.75] : [.42,.42,.45];
     let ri = 0; if (S.routes > .02 && V.links) for (const [a, b, sw] of LINKS[V.links]) { const A = byName[a], B = byName[b]; if (!A || !B) continue; const p = pt(A.m, A.c), q = pt(B.m, B.c), on = !sw || !stopped; const zc = mix(p[2], q[2], .3 + .4*((ri++*.37)%1)); const pts = abs(p[2]-q[2]) > 60 ? [p, [p[0],p[1],zc], [q[0],q[1],zc], q] : [p, q]; const n = S.routes, base = V.links === 'power' ? (on ? [.97,.72,.58] : [.72,.72,.72]) : [.62,.72,.92]; push(cut(pts, n), 2.6, theme.dark ? base.map(x => x*.5) : base); push(cut(pts, n).map(p => p.map((x, i) => x + D[i]*1.5)), on ? 4.2 : .01, V.links === 'power' ? (on ? OR : [.6,.6,.6]) : theme.dark ? [.55,.72,1] : [.17,.36,.78], on ? 26 : 9, on && !still.matches ? 90 : 0); }
     if (S.map > .05) { const N = 120, z = 158; for (let i = 0; i < N; i++) { const a = i/N*2*PI, age = ((S.scan - a) / (2*PI) + 2) % 1, r = cast(a); if (age < .3) { const f = 1 - age/.3, l = r < 900 ? r : 620; push([[27*cos(a),27*sin(a),z],[l*cos(a),l*sin(a),z]], 1.4 + 1.8*f, mixc(theme.dark ? [.30,.20,.15] : [.98,.80,.70], OR, f*f)); } if (r < 900) { const c = [r*cos(a), r*sin(a), z]; push([c.map((x, i) => x + D[i]*6 - U[i]*6), c.map((x, i) => x + D[i]*6 + U[i]*6)], 12, mixc(OR, theme.bg, age*.35)); } } }
-    if (S.cones > .05) { const f = S.cones; const cone = (m, o, dir, up, hx, hy, len) => { const right = [dir[1]*up[2]-dir[2]*up[1], dir[2]*up[0]-dir[0]*up[2], dir[0]*up[1]-dir[1]*up[0]], O = pt(m, o), C = [[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b]) => { const e = pt(m, [0,1,2].map(i => o[i] + (dir[i] + a*hx*right[i] + b*hy*up[i])*len)); let k = 1; if (e[2] < 301 && O[2] > 301) k = (O[2]-301)/(O[2]-e[2]); return O.map((x, i) => mix(x, e[i], k*f)); }); for (const c of C) push([O, c], 1.8, IK); push([...C, C[0]], 2.4, OR); };
-      const h = 32*RAD; cone(byName['Head shell'].m, byName['Head camera lens'].c, [cos(h),0,-sin(h)], [sin(h),0,cos(h)], .62, .42, 330);
+    if (S.cones > .05) { const f = S.cones; const cone = (m, o, dir, up, hx, hy, len) => { const right = [dir[1]*up[2]-dir[2]*up[1], dir[2]*up[0]-dir[0]*up[2], dir[0]*up[1]-dir[1]*up[0]], O = pt(m, o), C = [[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b]) => { const e = pt(m, [0,1,2].map(i => o[i] + (dir[i] + a*hx*right[i] + b*hy*up[i])*len)); let k = 1; if (e[2] < 2 && O[2] > 2) k = (O[2]-2)/(O[2]-e[2]); return O.map((x, i) => mix(x, e[i], k*f)); }); for (const c of C) push([O, c], 1.8, IK); push([...C, C[0]], 2.4, OR); };
+      const h = 45*RAD; cone(byName['Head shell'].m, byName['Head camera lens'].c, [cos(h),0,-sin(h)], [sin(h),0,cos(h)], .5, .4, 640);
       for (const s of [1,-1]) { const it = byName['Wrist camera lens|' + s]; cone(it.m, it.c, [.93,0,.37], [-.37,0,.93], .5, .38, 150); } }
     return out; };
   const mixc = (a, b, t) => a.map((x, i) => mix(x, b[i], t)), cut = (p, n) => { if (n > .985) return p; let L = 0; for (let i = 1; i < p.length; i++) L += dist(p[i-1], p[i]); let r = L*n; const o = [p[0]]; for (let i = 1; i < p.length; i++) { const l = dist(p[i-1], p[i]); if (r >= l) { o.push(p[i]); r -= l; } else { o.push(p[i].map((x, k) => mix(p[i-1][k], x, r/(l||1)))); break; } } return o; }, dist = (a, b) => hypot(a[0]-b[0], a[1]-b[1], a[2]-b[2]);
-  const cast = a => { let best = 1e3; const c = cos(a), s = sin(a); for (const [x0,x1,y0,y1] of [...LEGS, ...BOXES]) { const tx = [x0/c, x1/c].sort((p,q)=>p-q), ty = [y0/s, y1/s].sort((p,q)=>p-q), n = max(tx[0], ty[0]), f = min(tx[1], ty[1]); if (n < f && n > 0) best = min(best, n); } return best < 1e3 ? best : 940; };
+  const cast = a => { let best = 1e3; const c = cos(a), s = sin(a), v = s; { const q = c*BIN.x + v*BIN.y, w = q*q - BIN.x*BIN.x - BIN.y*BIN.y + 97*97; if (q > 0 && w > 0) best = q - sqrt(w); } for (const [x0,x1,y0,y1] of BOXES) { const tx = [x0/c, x1/c].sort((p,q)=>p-q), ty = [y0/s, y1/s].sort((p,q)=>p-q), n = max(tx[0], ty[0]), f = min(tx[1], ty[1]); if (n < f && n > 0) best = min(best, n); } return best < 1e3 ? best : 940; };
   function drawRibbons(list) { gl.useProgram(rib.p); gl.uniformMatrix4fv(rib.u.VP, false, VP); gl.bindVertexArray(ribA); gl.bindBuffer(gl.ARRAY_BUFFER, ribB);
     for (const r of list) { const v = []; let s = 0; for (let i = 1; i < r.pts.length; i++) { const a = r.pts[i-1], b = r.pts[i], dx = dot(b,R)-dot(a,R), dy = dot(b,U)-dot(a,U), l = hypot(dx,dy) || 1, L = dist(a,b), n = [0,1,2].map(k => (-dy/l*R[k] + dx/l*U[k])*r.width/2), e = [0,1,2].map(k => (dx/l*R[k] + dy/l*U[k])*r.width/2*(r.pts.length > 2 ? 1 : 0)), A = a.map((x,k)=>x-e[k]), B = b.map((x,k)=>x+e[k]); const q = (p, sg, w) => [p[0]+n[0]*sg, p[1]+n[1]*sg, p[2]+n[2]*sg, w]; v.push(...q(A,1,s),...q(A,-1,s),...q(B,1,s+L),...q(B,1,s+L),...q(A,-1,s),...q(B,-1,s+L)); s += L; }
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STREAM_DRAW); gl.uniform4f(rib.u.c, ...r.col, 1); gl.uniform1f(rib.u.dash, r.dash); gl.uniform1f(rib.u.shift, r.speed*clock % 1e4); gl.drawArrays(gl.TRIANGLES, 0, v.length/4); } }
@@ -216,7 +229,7 @@ async function mount(canvas, opt = {}) {
   }
   const at = (x, y) => { const b = canvas.getBoundingClientRect(), px = new Uint8Array(4), X = floor((x-b.left)/b.width*gw), Y = floor((1-(y-b.top)/b.height)*gh); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.readBuffer(gl.COLOR_ATTACHMENT1); gl.readPixels(X, Y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); gl.readBuffer(gl.COLOR_ATTACHMENT0); return px[0] ? items[px[0]-1] : null; };
   function readout() { if (!opt.onReadout) return; const sc = V.scene, f = x => (x < -.5 ? '\u2212' : '') + abs(Math.round(x)); let s = '';
-    if (hover) s = hover.name + (hover.side ? hover.side > 0 ? ', left' : ', right' : ''); else if (sc === 'drive') s = 'wheels ' + S.rpm.map(f).join(' / ') + ' rpm'; else if (sc === 'wheel') s = f(abs(S.rpm[0])) + ' rpm, held by the actuator'; else if (sc === 'power') s = stopped ? 'relay open: wheels and arms off' : 'relay closed: motors have power'; else if (sc === 'map') s = 'beam 158 mm above the floor'; else if (name === 'robot') s = '388 × 345 × 671 mm, about 10.8 kg'; else if (name === 'apart') s = items.filter(i => !i.prop).length + ' parts drawn from the CAD'; else if (name === 'brain') s = '3 cameras in, 15 numbers out'; else if (V.scene === 'pick') s = 'left elbow ' + f(S.q[0][2]) + '°, gripper ' + f(S.q[0][5]) + '°'; opt.onReadout(s); }
+    if (hover) s = hover.name + (hover.side ? hover.side > 0 ? ', left' : ', right' : ''); else if (sc === 'drive') s = 'wheels ' + S.rpm.map(f).join(' / ') + ' rpm'; else if (sc === 'wheel') s = f(abs(S.rpm[0])) + ' rpm, held by the actuator'; else if (sc === 'power') s = stopped ? 'relay open: wheels and arms off' : 'relay closed: motors have power'; else if (sc === 'map') s = 'beam 158 mm above the floor'; else if (name === 'robot') s = '388 × 345 × 671 mm, about 10.9 kg'; else if (name === 'apart') s = items.filter(i => !i.prop).length + ' parts drawn from the CAD'; else if (name === 'brain') s = '3 cameras in, 15 numbers out'; else if (V.scene === 'pick') s = 'left shoulder ' + f(S.q[0][1]) + '°, elbow ' + f(S.q[0][2]) + '°, gripper ' + f(S.q[0][5]) + '°'; opt.onReadout(s); }
   let fast = 0; function loop(now) { raf = 0; const dt = min(.05, (now - last)/1000 || .016); last = now; size(); update(dt, now); place(); axes(); frame(dt); render(); if (now - fast > 90) { fast = now; readout(); } if (seen && !document.hidden && !(still.matches && !dirty)) raf = requestAnimationFrame(loop); dirty = false; }
   const wake = () => { dirty = true; if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } };
   // ---------- hands

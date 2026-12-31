@@ -57,9 +57,9 @@ export const model = (k, G, lib) => {
 };
 export const card = {
   title: "How the arm reaches a point it can see",
-  hint: "Point anywhere on the bench, or use the arrow keys.",
-  caption: "The camera gives a point on the bench. Inverse kinematics turns that point into joint angles, using the arm's real link lengths of 116 mm and 135 mm. If the camera's position is even slightly wrong, the arm misses, so both are measured against printed tags.",
-  label: "A robot arm on a white pod reaches over a wooden bench with a grid. A camera on a neck behind it looks at a marked point, and the gripper points straight down at it.",
+  hint: "Point anywhere on the board, or use the arrow keys.",
+  caption: "The camera gives a point on a flat test board. Inverse kinematics turns that point into joint angles, using the arm's real link lengths of 116 mm and 135 mm. If the camera's position is even slightly wrong, the arm misses, so both are measured against printed tags.",
+  label: "A robot arm on a white pod reaches over a wooden test board with a grid. A camera on a neck behind it looks at a marked point, and the gripper points straight down at it.",
 };
 export const build = (m) => { const g = m.K.g, q = m.solve(40, 30); return m.back() + g("target", m.target(40, 30)) + g("sight", m.sight(40, 30)) + g("arm", m.arm(q, 1)); };
 export const live = (m, io) => {

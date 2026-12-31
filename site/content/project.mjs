@@ -11,15 +11,15 @@ export const site = {
 };
 
 export const status = {
-  headline: "The design is changing so the arms reach the floor. Nothing on the base is built yet",
+  headline: "The design is finished. Nothing on the base is built yet",
   done: [
     ["Two robot arms, built from parts", "One learned to put tools away on its own. Its servos will move into this robot."],
-    ["A first design of the whole robot", "Every part is placed in 3D, and the main sizes are checked against the makers' drawings and pages."],
+    ["A 3D design that reaches the floor", "Every part is placed, and the main sizes are checked against the makers' drawings and pages. The shoulders now lean 45° forward, and a simulated arm picks up an empty can and drops it in a bin."],
     ["A plan with pass tests", "Six phases, each with measurable tests written before the work starts."],
   ],
-  now: [["Reaching the floor", "The robot's job is now picking up trash from the floor. By calculation its fingertips stop about 10 cm too high, so the shoulders will lean 45° forward. The 3D design is being updated."], ["The last open sizes", "A wheel, the camera boards and the Raspberry Pi still need measuring by hand, and the E-stop and motor relay need choosing."]],
+  now: [["The last open sizes", "A wheel, the camera boards and the Raspberry Pi still need measuring by hand, and the E-stop and motor relay need choosing."]],
   next: [["One wheel on the bench", "Phase 1 is planned to start January 4, 2027: one brushless motor, turned by my own control code."]],
-  not: "No part of the mobile base exists yet. The pictures are renders of the first 3D design, from before the arm mounts change, and every number about it is a target or a calculation.",
+  not: "No part of the mobile base exists yet. The pictures are renders of the 3D design, and every number about it is a target or a calculation.",
 };
 
 // Set met: true on a test only when the result is written up in log/.
@@ -107,7 +107,7 @@ export const phases = [
 export const months = [
   ["January 2027", "Write my own code to spin a motor", "Neural network basics, homework 1", "The motor turns on my own code"],
   ["February", "Control it over CAN, compare it with the finished actuator", "Homework 1 in JAX", "One wheel holds its speed within 5% and stops if the cable is pulled"],
-  ["March", "E-stop and safe motor power for one wheel", "Start my JAX training pipeline", "The E-stop cuts motor power 20 times out of 20"],
+  ["March", "E-stop and fused motor power for one wheel", "Start my JAX training pipeline", "The E-stop cuts motor power 20 times out of 20"],
   ["April", "Drive one actuator from ROS 2 on the Pi", "Save and resume, homework 3", "A killed training run resumes with matching loss"],
   ["May", "Three actuators on one CAN bus, frame CAD, start my motor board", "Four processes on my Mac, homework 2", "All three motors stop when the CAN cable is pulled"],
   ["June", "Print the frame and hubs, assemble the base, finish the board design", "Simulate the base, train PPO, first rented GPU hours", "All three wheels turn the right way with the base off the floor"],
@@ -143,20 +143,23 @@ export const version2 = [
 
 export const risks = [
   ["The first motor board may not work", "Phase 3 allows time for a second version. The bought board keeps the robot running until mine passes."],
-  ["The arms have to reach the floor", "The first design stopped about 10 cm short, by calculation. Leaning the shoulders forward fixes that on paper. The strength of the leaning mounts and the cable path through them still have to be checked."],
+  ["The shoulder mounts are only strong in a simulation", "They pass it with about twice the strength they need, but that is an estimate for a typical print. One gets pull-tested before I trust it."],
+  ["The hands lead the robot", "Folded, they sit about 13 cm ahead of the bumper, above what the LiDAR sees and what the bumpers touch. It has to drive slowly and keep its distance from tables, people and pets."],
+  ["The arms can hit the body", "Some bent poses push a hand into the shoulder. Joint limits alone don't stop that, so the software needs a collision check."],
   ["Learning from its own runs may not beat the first policy", "The result still counts if the comparison is fair, so the pass test asks for the comparison and not the win."],
   ["The hours are estimates", "The dates assume about 12 hours a week, with about ten weeks of slack. Buying parts a few at a time already moved the end of version 1 to March 2028. I'll compare the plan with my real pace after phase 1 and move them if needed."],
 ];
 
 export const specs = [
   ["Job", "Find a piece of trash on the floor, pick it up, drive to a trash bin, drop it in"],
-  ["Size", "388 mm wide, 345 mm long, 671 mm tall in the first design", "from the 3D design"],
-  ["Weight", "About 10.8 kg", "calculated"],
+  ["Size", "388 mm wide, 345 mm long and 671 mm tall. About 470 mm long with the arms folded for driving", "from the 3D design"],
+  ["Weight", "About 11.1 kg", "calculated"],
   ["Base", "Three 4-inch omni wheels, so it can move in any direction and turn on the spot"],
   ["Wheel motors", "Three brushless actuators with the gears, encoder and driver in one unit"],
   ["Top speed", "About 1.1 m/s", "calculated"],
   ["Arms", "Two matching arms in my own printed bodies, each with five joints and a gripper. They keep the joint layout and servos of the SO-101"],
-  ["Reach", "The first design stops about 10 cm above the floor. The new leaning shoulders are being drawn"],
+  ["Reach", "The floor from 3 to 23 cm past the bumper, and a bin up to 35 cm tall", "calculated"],
+  ["Tipping", "On a 20° slope with the arms folded, or 7° with both stretched out and holding 300 g each", "calculated"],
   ["Power", "24 V LiFePO4 battery, fused at the pack"],
   ["Stopping", "Hard-wired E-stop that cuts the wheels and the arms, plus a PLC that can only take motor power away"],
   ["Network", "CAN at 1 Mbps to the wheels"],
@@ -168,9 +171,9 @@ export const specs = [
 // Where each number sits on the opened-up renders, as a part name from the CAD.
 export const inside = {
   front: [
-    ["Head camera", "Head camera lens", "Looks down over both hands and the space in front."],
-    ["Wrist camera", "arm1 Wrist camera lens", "One on each arm, so the policy sees the tool up close as the gripper closes."],
-    ["Shoulder", "arm1 Shoulder pod", "Sits 298 mm up in this first design. It has to change so the arm can reach the floor."],
+    ["Head camera", "Head camera lens", "Looks 45° down to find trash and the bin."],
+    ["Wrist camera", "arm1 Wrist camera lens", "One on each arm, so the robot sees the object up close as the gripper closes."],
+    ["Leaning shoulder", "arm1 Shoulder mount", "Tilts the whole arm 45° forward, so the hand reaches the floor."],
     ["Raspberry Pi 5", "Raspberry Pi 5", "Runs ROS 2 and sends the wheels 50 targets a second.", 1, -1.5],
     ["LiDAR", "LiDAR head", "Turns in the open gap around the body, 158 mm above the floor, to map the room.", 1.5, 5.5],
     ["Wheel actuator", "Wheel actuator 3", "Motor, gears, encoder and driver in one unit, on the CAN bus."],
@@ -246,14 +249,18 @@ export const findings = [
   { id: "floor-reach", project: "Mobile robot", date: "2026-12-30", title: "The arms stop 10 cm above the floor",
     before: "The robot was designed to pick tools off a 30 cm bench, with its shoulders level with the bench top.",
     found: "Its job is now picking up trash from the floor. By calculation, the fingertips of the first design stop about 10 cm above it.",
-    after: "The shoulders will lean 45° forward and the head camera will point further down. By calculation, that puts the fingertips on the floor from about 3 to 23 cm in front of the bumper. Nothing on the robot had been printed yet, so the change costs drawing time only." },
+    after: "The shoulders now lean 45° forward and the head camera points further down. By calculation, the hands reach the floor from 3 to 23 cm past the bumper. Nothing had been printed yet, so the change cost drawing time only." },
+  { id: "mount-strength", project: "Mobile robot", date: "2026-12-30", title: "The shoulder mount would have broken",
+    before: "A hand calculation said the new leaning mount was strong enough.",
+    found: "A stress simulation showed it breaking at 12% of the test load, because its wall had thin spots. The body under it was too weak as well.",
+    after: "Both were redesigned. In the simulation they now hold about twice the test load. That is an estimate for a typical print, so I'll pull-test a real one before trusting it." },
   { id: "design-check", project: "Mobile robot", date: "2026-12-30", title: "The finished drawing still had parts that didn't fit",
     before: "The 3D design looked right, so the sizes were probably right.",
     found: "Checking it against the makers' drawings and pages showed otherwise. Each wheel motor cut 3 mm into its bracket, the battery was 7 mm taller than its door, and the new elbow jammed when folded past about 40°.",
     after: "All fixed in the CAD before printing anything. The elbow now folds to 60°, less than the original arm's 97°, so that limit goes into the software." },
   { id: "tipping", project: "Mobile robot", date: "2026-12-30", title: "With both arms out, a gentle ramp could tip it",
     before: "The battery sits low, so the robot should be steady in any pose.",
-    found: "By calculation, reaching forward with both arms and 300 g in each hand, it could tip on an 8° slope. With the arms folded, that rises to 21°.",
+    found: "By calculation, reaching forward with both arms and 300 g in each hand, it could tip on a 7° slope. With the arms folded, that rises to 20°.",
     after: "It drives only with its arms folded. That becomes a rule in the software." },
   { id: "estop-arms", project: "Mobile robot", date: "2026-12-30", title: "The E-stop left the arms running",
     before: "The red button cuts motor power, so everything stops.",
@@ -270,7 +277,7 @@ export const findings = [
   { id: "bench-height", project: "Mobile robot", date: "2026-12-29", title: "The arm can't reach a normal table",
     before: "Pick tools off a desk, as the fixed arm does.",
     found: "The arm sits on a small, low base. A normal table top is out of its reach.",
-    after: "The job now uses a bench about 30 cm high, and the shoulders were later placed level with it. The job has since moved to the floor, which brings its own reach problem." },
+    after: "The job now uses a bench about 30 cm high, and the shoulders were later placed level with it. The job has since moved to the floor, so the shoulders now lean forward." },
   { id: "leader-elbow", project: "Mobile robot", date: "2026-12-30", title: "Same joints, different zero",
     before: "The new arms keep the SO-101's joints and lengths, so my leader arm can drive them without changes.",
     found: "LeRobot puts zero at the middle of the range you sweep. The new elbow bends less than the leader's, so the two middles are 18.5° apart.",
@@ -310,6 +317,13 @@ export const findings = [
 ];
 
 export const arm = {
+  // Tools put away in each test layout, out of 4, in order. Each group adds up to its total in zones.
+  layouts: [
+    ["Left and front", [2, 4, 2, 1, 1]],
+    ["Right of the box", [2, 3, 1, 4, 4]],
+    ["Far left", [2, 2, 2, 2]],
+    ["Mixed and hard", [1, 1, 2, 2, 1, 3]],
+  ],
   zones: [
     ["Right of the box", 14, 20, "Where the first model solved nothing"],
     ["Left and front", 10, 20, ""],

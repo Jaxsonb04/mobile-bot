@@ -21,7 +21,7 @@ export const figures = Object.fromEntries(Object.entries(all).map(([key, f]) => 
   return [key, `<figure class="figure iso" data-figure="${f.id}">
   <div class="fig-top"><b>${title}</b><p aria-live="off"><output></output><span></span></p></div>
   <div class="iso-stage" tabindex="0" role="application" aria-label="${title}. ${hint}">${svg}</div>
-  <figcaption><p>${caption}</p><p class="hint">${hint}</p></figcaption>
+  <figcaption><p>${caption}</p><p class="hint"><b class="try">Try it</b>${hint}</p></figcaption>
 </figure>`];
 }));
 

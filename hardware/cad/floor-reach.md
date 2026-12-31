@@ -2,7 +2,7 @@
 
 Checked December 30, 2026 (Pacific). Everything here is calculated from the 3D model. Nothing has been built or measured.
 
-**Decision:** the shoulders will lean forward. The CAD in this folder still shows the first design and is being updated.
+**Decision:** the shoulders lean forward. The CAD in this folder has the change. The table below is the first check, made before the final mount was drawn. The current numbers are in [measurements.md](measurements.md).
 
 <img src="../images/floor-reach.jpg" width="760" alt="Side views of the first design, with fingertips 10 cm above the floor, and of the leaning shoulders, with fingertips on the floor">
 
@@ -49,8 +49,8 @@ The body, wheels, electronics, arm links and servos stay the same. The mounts ar
 - The head camera can see the outer half of the pick area. The wrist cameras have to cover the nearer half.
 - The third camera isn't bought yet. It needs at least 45 degrees of vertical view to see both the pick area and about 1.5 m ahead.
 
-## Not checked yet
+## What came after
 
-- How strong the leaning mount is, how it prints, and how the servo screws in.
-- The servo cable path through the bend.
-- The arms' folded driving pose, which has to be set again.
+The mount was then drawn properly and put through a stress simulation. The first version broke at 12 percent of the test load, and the body under it was too weak as well. Both were redesigned and now reach a safety factor of about 2 in the simulation. That is an estimate for a typical print, so a real mount gets pull-tested before it is trusted. Details are in [measurements.md](measurements.md).
+
+The arms also got a new folded pose for driving. Their hands now sit about 13 cm ahead of the bumper, above what the LiDAR sees and what the bumpers touch.

@@ -50,7 +50,7 @@ export const model = (k, G, lib) => {
 export const card = {
   title: "How the robot learns from its own runs",
   hint: "Select the drawing, or press Enter, to weigh the next run.",
-  caption: "One model learns how long a job should take. Each real run is weighed against that. Faster than expected goes in the orange tray, slower in the dark one, and the policy retrains knowing which is which. The runs here are made up. Whether this beats the first policy is what phase 6 tests.",
+  caption: "One model learns how long a job should take. Each real run is weighed against that. Faster than expected goes in the clay-colored tray, slower in the dark one, and the policy retrains knowing which is which. The runs here are made up. Whether this beats the first policy is what phase 6 tests.",
   label: "A balance scale. The left pan holds the expected time for a run, the right pan holds the real time. Discs collect in two trays in front, one for runs that went better than expected and one for worse.",
 };
 export const build = (m) => { const g = m.K.g; return m.back() + g("left", m.pan(-1, 0.06, 6, "grey")) + g("right", m.pan(1, 0.06, 4, "pale")) + g("beam", m.beam(0.06)) + g("trays", m.tray(0, 2) + m.tray(1, 4)) + g("token", ""); };
