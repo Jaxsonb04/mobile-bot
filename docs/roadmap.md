@@ -1,0 +1,123 @@
+# Roadmap
+
+Status as of December 30, 2026: **0 of 21 pass tests met.** No part of the mobile base exists yet. Every number about it here is a target or a calculation.
+
+## Phase 1: One wheel
+
+Jan 4 to Feb 21, 2027 · 7 weeks
+
+**Understand a robot motor completely by making one turn with code I wrote.**
+
+- **Build:** A brushless motor on the bench, driven by ST's motor board. It runs first on the open SimpleFOC library, then on my own field-oriented control code. A second board sends it commands over CAN. Then a finished robot actuator gets the same commands, and I compare the two.
+- **Train:** Neural network basics and CS 185 homework 1, imitation learning, first in PyTorch and then in JAX.
+- **Learn:** Three-phase motors, field-oriented control, current sensing, CAN bus, oscilloscope work.
+
+Finished when:
+
+- [ ] My code holds a slow target speed within 5% while a wood block presses on the wheel.
+- [ ] The motor stops within 200 ms of the CAN cable being pulled.
+
+## Phase 2: Rolling base
+
+Feb 22 to May 9, 2027 · 11 weeks
+
+**Turn one wheel into a robot that drives, stops safely and knows where it is.**
+
+- **Build:** Three wheel actuators on one CAN bus, a fused 24 V battery system, a hard-wired E-stop, a PLC that controls motor power, and a printed frame of my own design. A Raspberry Pi runs ROS 2 with a 50 Hz control loop, and a LiDAR maps the room.
+- **Train:** Homework 2, then a small simulator of the base in JAX. A policy trained there with PPO drives the real robot to a point.
+- **Learn:** Power budgets, wiring harnesses, PLC ladder logic, ROS 2, SLAM and navigation, failure analysis.
+
+Finished when:
+
+- [ ] Driving a 2 m square ends within 10 cm of the start.
+- [ ] 30 minutes of driving gives no CAN errors.
+- [ ] Pulling the CAN cable stops the wheels.
+- [ ] The E-stop works 20 times out of 20, even with the PLC's output wired permanently on.
+- [ ] The PLC trips on every fault in the failure list and stays off until it is reset.
+- [ ] The robot maps a room and returns to a taped mark within 10 cm, 9 times out of 10.
+
+## Phase 3: Own electronics
+
+May 10 to Jul 25, 2027 · 11 weeks
+
+**Replace a bought motor board with one I designed, and give the gripper a sense of touch.**
+
+- **Build:** My own brushless motor controller, drawn in KiCad, soldered, and brought up with a written test procedure. Then soft printed fingertips with magnets inside, and a small board that reads them.
+- **Train:** Homework 3, then my own JAX training pipeline for a small robot policy, run as four processes on a Mac. It trains on 120 demonstrations from the arm project.
+- **Learn:** Schematics and layout, first power-up on a current limit, acceptance testing, magnetic touch sensing.
+
+Finished when:
+
+- [ ] My board passes the same checklist as ST's and takes commands on the same CAN bus as the wheels.
+- [ ] The fingertips detect slipping on objects they haven't felt before.
+- [ ] A training run that is killed resumes and matches one that was never interrupted.
+
+## Phase 4: Drive and grab
+
+Jul 26 to Sep 19, 2027 · 8 weeks
+
+**Do the whole job once: drive, pick up a tool, drive back and put it away.**
+
+- **Build:** The arm goes on the base with a second camera. I record about 100 full tool runs by driving the robot myself, write the arm's forward and inverse kinematics, and calibrate both cameras.
+- **Train:** Fine-tune π0.5 with the open openpi code. Train my own small policy with and without touch on the same data.
+- **Learn:** Arm kinematics, camera calibration, mobile teleoperation, time-synced data, serving a model over a network.
+
+Finished when:
+
+- [ ] A repeatable score on 20 fixed layouts, three tries each.
+- [ ] The delay from camera to action is measured.
+- [ ] The arm touches a point the camera picked within 2 cm, 8 times out of 10.
+- [ ] The same policy is scored with and without touch.
+
+## Phase 5: Scale training
+
+Sep 20 to Nov 14, 2027 · 8 weeks
+
+**Take training from one machine to several, and measure what it gains and costs.**
+
+- **Build:** The phase 3 pipeline on 1, 2 and 4 rented GPUs, then on 16 TPU chips across four machines. A job queue over two small Kubernetes clusters, with priorities, fair sharing and a controller that picks where each job runs.
+- **Train:** The training system is the project here. The robot's own data is the workload.
+- **Learn:** Device meshes and sharding, multi-host startup, profiling, Slurm and Kubernetes, recovery from lost machines.
+
+Finished when:
+
+- [ ] A report with measured speed at each size, the bottleneck found, and the gain from fixing it.
+- [ ] A multi-machine run recovers after losing a machine.
+- [ ] A job finishes after its whole cluster is shut off.
+
+## Phase 6: Learn from runs
+
+Nov 15 to Dec 26, 2027 · 6 weeks
+
+**Let the robot improve from its own attempts, and find out if it holds up with someone else using it.**
+
+- **Build:** A two-week field trial with a real user who starts the robot from my checklist, reports faults and asks for changes.
+- **Train:** Homework 5, then a small version of the published RECAP method: judge the robot's own runs, label what went better or worse than expected, and retrain once.
+- **Learn:** Offline reinforcement learning, value functions, supporting a user, honest evaluation.
+
+Finished when:
+
+- [ ] A fair comparison with the phase 4 policy on the same layouts, whether or not the new one wins.
+- [ ] Ten logged sessions with the trial user.
+- [ ] A written answer from the user: signed off, or why not.
+
+## Version 2, January to July 2028
+
+- **A complete robot joint:** The phase 1 motor, a printed gearbox, a position sensor and my own board, tested against the bought actuator.
+- **A force-sensing finger:** Strain gauges and my own amplifier, within 5% of known weights.
+- **Power electronics:** One half-bridge from two MOSFETs, then a 24 V to 5 V converter.
+- **Training on managed Kubernetes:** The four-machine job on Google's GKE, with the cloud setup written in Terraform.
+- **A custom kernel:** One slow operation rewritten in Pallas, JAX's kernel language, and compared with the compiler.
+- **A scheduler at scale:** My scheduler run against 1,000 simulated machines.
+- **My own position filter and map:** Compared with the ROS 2 tools they would replace.
+- **Vision models:** A tool detector and a small vision transformer, both trained in JAX.
+
+## What could go wrong
+
+- **The first motor board may not work.** Phase 3 allows time for a second version. The bought board keeps the robot running until mine passes.
+- **Learning from its own runs may not beat the first policy.** The result still counts if the comparison is fair, so the pass test asks for the comparison and not the win.
+- **The hours are estimates.** The dates assume about 12 hours a week. I'll compare that with my real pace after phase 1 and move them if needed.
+
+## The course behind it
+
+The training half follows [CS 185, Deep Reinforcement Learning](https://rail.eecs.berkeley.edu/deeprlcourse), from UC Berkeley. I'm studying it on my own from the public lectures and homework, not as an enrolled student. Each homework becomes a working piece of the robot: imitation learning trains the arm, policy gradients drive the base, and offline RL improves the policy from saved runs.
