@@ -9,4 +9,4 @@ The robot now has a different job. Instead of fetching tools from a low bench, i
 
 **What it changes in the tests.** The robot trains on about seven kinds of clean, dry, light trash, and three more are kept back. Known and unseen kinds are scored separately, so the result shows whether it learned the job or only the objects.
 
-**New dates.** Parts will be bought a few at a time, so the base, my own electronics and the training work now overlap through 2027. The arms come last, starting in December 2027, and version 1 ends in March 2028. The [roadmap](../docs/roadmap.md) has every phase.
+**New dates.** Parts will arrive in stages, so the base, my own electronics and the training work now overlap through 2027. The arms come last, starting in December 2027, and version 1 ends in March 2028. The [roadmap](../docs/roadmap.md) has every phase.

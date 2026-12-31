@@ -19,7 +19,7 @@ export const features = [
   {"group": "Thinks", "name": "Camera calibration", "text": "With tag tracking, it turns what the cameras see into points the arms can reach.", "phase": 4, "place": "software", "dots": []},
   {"group": "Thinks", "name": "Learns from demonstrations", "text": "I drive it, it records, and a robot model learns the job.", "phase": 4, "place": "software", "dots": []},
   {"group": "Thinks", "name": "Learns from its own runs", "text": "It improves from its own attempts.", "phase": 6, "place": "software", "dots": []},
-  {"group": "Safety", "name": "E-stop", "text": "Cuts the wheels and arms directly, with no software in between.", "phase": 2, "place": "outside", "dots": [["E-stop button"]]},
+  {"group": "Safety", "name": "E-stop", "text": "Cuts the wheels and arms directly, with no software in between.", "phase": 2, "place": "outside", "dots": []},
   {"group": "Safety", "name": "PLC", "text": "A small industrial controller that can only take motor power away.", "phase": 2, "place": "inside", "dots": [["PLC, Arduino Opta"]]},
   {"group": "Safety", "name": "Start and reset buttons", "text": "After a fault, motor power stays off until someone presses reset.", "phase": 2, "place": "outside", "dots": [["Start button", -1.6, -0.1]]},
   {"group": "Safety", "name": "Wheels stop on silence", "text": "If commands stop arriving, each wheel stops itself.", "phase": 2, "place": "outside", "dots": [["Wheel cap 1"], ["Omni wheel 3"]]},

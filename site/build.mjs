@@ -54,8 +54,9 @@ const spotOf = (name, part, dx = 0, dy = 0) => {
   if (!at) throw new Error(`no position for "${part}" in ${name}`);
   return `left:${(at[0] * 100 + dx).toFixed(1)}%;top:${(at[1] * 100 + dy).toFixed(1)}%`;
 };
-const zoom = (file, w, h, alt, caption = "") => `<figure class="photo${h > w ? " tall" : ""}"><a href="media/${file}" data-zoom><img src="media/${file}" width="${w}" height="${h}" loading="lazy" alt="${esc(alt)}"></a>${caption ? `<figcaption>${caption}</figcaption>` : ""}</figure>`;
-const compare = ({ a, b, w, h, la, lb, alt, start = 50 }) => `<div class="compare" style="--at:${start}%"><img src="media/${a}" width="${w}" height="${h}" loading="lazy" alt="${esc(alt)}"><img class="over" src="media/${b}" width="${w}" height="${h}" loading="lazy" alt=""><b class="tag">${la}</b><b class="tag right">${lb}</b><i aria-hidden="true"></i><input type="range" min="0" max="100" value="${start}" aria-label="Compare: ${esc(la)} on the left, ${esc(lb)} on the right"></div>`;
+const zoom = (file, w, h, alt, caption = "") => file.endsWith(".webp") ? `<figure class="photo haze">${render(file.slice(0, -5), alt)}${caption ? `<figcaption>${caption}</figcaption>` : ""}</figure>` : `<figure class="photo${h > w ? " tall" : ""}"><a href="media/${file}" data-zoom><img src="media/${file}" width="${w}" height="${h}" loading="lazy" alt="${esc(alt)}"></a>${caption ? `<figcaption>${caption}</figcaption>` : ""}</figure>`;
+const both = (file, img) => file.endsWith(".webp") ? `<picture><source srcset="media/dark/${file}" media="(prefers-color-scheme: dark)">${img}</picture>` : img;
+const compare = ({ a, b, w, h, la, lb, alt, start = 50 }) => `<div class="compare" style="--at:${start}%">${both(a, `<img src="media/${a}" width="${w}" height="${h}" loading="lazy" alt="${esc(alt)}">`)}${both(b, `<img class="over" src="media/${b}" width="${w}" height="${h}" loading="lazy" alt="">`)}<b class="tag">${la}</b><b class="tag right">${lb}</b><i aria-hidden="true"></i><input type="range" min="0" max="100" value="${start}" aria-label="Compare: ${esc(la)} on the left, ${esc(lb)} on the right"></div>`;
 
 // ---------- layout ----------
 const pages = [
@@ -317,7 +318,7 @@ const viewer = `<section class="panel putty model" id="top" data-spy="3D robot" 
   <div class="model-view"><div class="poster lit">${render("hero", "Render of the robot from the front corner", { eager: true })}</div><canvas tabindex="0" role="img" aria-label="Interactive 3D drawing of the robot, made from its CAD. Use the arrow keys to turn it."></canvas></div>
   <div class="model-tools"><p class="wait" role="status">Loading the 3D robot</p><button type="button" class="btn quiet load" hidden>Load the 3D robot</button><output></output><p class="drag">Drag to turn it</p><label class="slide">Take apart <input type="range" min="0" max="100" value="0"></label><button type="button" class="btn quiet act">Pause</button></div>
   <div class="tabs" role="group" aria-label="Choose a system">${each(systems, (s, i) => `<button type="button" data-show="${s.view}" aria-pressed="${!i}">${s.name}</button>`)}</div>
-  <div class="model-card" aria-live="polite">${each(systems, (s, i) => `<div data-view="${s.view}"${i ? " hidden" : ""}><h2>${s.title}</h2><p>${s.text}</p>${s.facts ? `<dl class="facts">${swatch(s.facts)}</dl>` : `<ul>${each(s.parts, ([a, b]) => `<li><button type="button" data-part-name="${a}" aria-pressed="false"><b>${part(a)}</b><span>${b}</span></button></li>`)}</ul>`}</div>`)}</div>
+  <div class="model-card" aria-live="polite" tabindex="0" role="region" aria-label="About this view">${each(systems, (s, i) => `<div data-view="${s.view}"${i ? " hidden" : ""}><h2>${s.title}</h2><p>${s.text}</p>${s.facts ? `<dl class="facts">${swatch(s.facts)}</dl>` : `<ul>${each(s.parts, ([a, b]) => `<li><button type="button" data-part-name="${a}" aria-pressed="false"><b>${part(a)}</b><span>${b}</span></button></li>`)}</ul>`}</div>`)}</div>
 </section>`;
 
 const specGroups = [["Size and weight", ["Job", "Size", "Weight", "Tipping"]], ["Moving", ["Base", "Wheel motors", "Top speed", "Power", "Stopping"]], ["Arms", ["Arms", "Reach", "Commands"]], ["Control", ["Computer", "Network", "Senses"]]];
@@ -387,7 +388,8 @@ page("roadmap.html", {
   ${stage}
   <div>
     <h1>Roadmap</h1>
-    <p>Six phases take the robot from one motor on a bench to a two-week trial with someone else using it. Phases 2, 3 and 5 overlap, because the parts are bought a few at a time and the training work doesn't need the arms. Each square is a test. <b>So far, ${met} of ${tests.length} are met.</b></p>
+    <p>Six phases take the robot from one motor on a bench to a two-week trial with someone else using it. Phases 2, 3 and 5 overlap, because the parts arrive in stages and the training work doesn't need the arms. Each square is a test. <b>So far, ${met} of ${tests.length} are met.</b></p>
+    <h2 class="vh">The six phases</h2>
     ${phaseList(true)}
   </div>
 </section>
@@ -425,7 +427,7 @@ ${each(phases, (p) => `<section class="phase" id="phase-${p.id}" data-spy="${p.n
 
 // ---------- findings ----------
 const leads = [
-  ["floor-reach", compare({ a: "reach-first.jpg", b: "reach-leaning.jpg", w: 1000, h: 920, la: "First design", lb: "Leaning shoulders", alt: "Side views of the robot reaching down. In the first design the fingertips stop above the floor. With leaning shoulders they touch it.", start: 60 })],
+  ["floor-reach", compare({ a: "reach-first.webp", b: "reach-leaning.webp", w: 1200, h: 1104, la: "First design", lb: "Leaning shoulders", alt: "Side views of the robot reaching down. In the first design the fingertips stop above the floor. With leaning shoulders they touch it.", start: 60 })],
   ["tipping", ramp],
   ["coverage", compare({ a: "coverage-before.jpg", b: "coverage-after.jpg", w: 638, h: 438, la: "50 demonstrations", lb: "120 demonstrations", alt: "Where the tools started in the training examples, seen from above. The right side of the table goes from nearly empty to covered." })],
 ];

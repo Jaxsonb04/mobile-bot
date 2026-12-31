@@ -143,4 +143,4 @@ Finished when:
 - **The hands lead the robot.** Folded, they sit about 13 cm ahead of the bumper, above what the LiDAR sees and what the bumpers touch. It has to drive slowly and keep its distance from tables, people and pets.
 - **The arms can hit the body.** Some bent poses push a hand into the shoulder. Joint limits alone don't stop that, so the software needs a collision check.
 - **Learning from its own runs may not beat the first policy.** The result still counts if the comparison is fair, so the pass test asks for the comparison and not the win.
-- **The hours are estimates.** The dates assume about 12 hours a week, with about ten weeks of slack. Buying parts a few at a time already moved the end of version 1 to March 2028. I'll compare the plan with my real pace after phase 1 and move them if needed.
+- **The hours are estimates.** The dates assume about 12 hours a week, with about ten weeks of slack. Spreading the parts over the build already moved the end of version 1 to March 2028. I'll compare the plan with my real pace after phase 1 and move them if needed.

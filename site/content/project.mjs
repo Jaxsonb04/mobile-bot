@@ -147,7 +147,7 @@ export const risks = [
   ["The hands lead the robot", "Folded, they sit about 13 cm ahead of the bumper, above what the LiDAR sees and what the bumpers touch. It has to drive slowly and keep its distance from tables, people and pets."],
   ["The arms can hit the body", "Some bent poses push a hand into the shoulder. Joint limits alone don't stop that, so the software needs a collision check."],
   ["Learning from its own runs may not beat the first policy", "The result still counts if the comparison is fair, so the pass test asks for the comparison and not the win."],
-  ["The hours are estimates", "The dates assume about 12 hours a week, with about ten weeks of slack. Buying parts a few at a time already moved the end of version 1 to March 2028. I'll compare the plan with my real pace after phase 1 and move them if needed."],
+  ["The hours are estimates", "The dates assume about 12 hours a week, with about ten weeks of slack. Spreading the parts over the build already moved the end of version 1 to March 2028. I'll compare the plan with my real pace after phase 1 and move them if needed."],
 ];
 
 export const specs = [
@@ -175,7 +175,7 @@ export const inside = {
     ["Wrist camera", "arm1 Wrist camera lens", "One on each arm, so the robot sees the object up close as the gripper closes."],
     ["Leaning shoulder", "arm1 Shoulder mount", "Tilts the whole arm 45° forward, so the hand reaches the floor."],
     ["Raspberry Pi 5", "Raspberry Pi 5", "Runs ROS 2 and sends the wheels 50 targets a second.", 1, -1.5],
-    ["LiDAR", "LiDAR head", "Turns in the open gap around the body, 158 mm above the floor, to map the room.", 1.5, 5.5],
+    ["LiDAR", "LiDAR head", "Turns in the open gap around the body, 158 mm above the floor, to map the room.", -0.2, 3.2],
     ["Wheel actuator", "Wheel actuator 3", "Motor, gears, encoder and driver in one unit, on the CAN bus."],
     ["Omni wheel", "Omni wheel 1", "Rolls forward like a normal wheel and slides sideways on its rollers."],
   ],
@@ -246,7 +246,7 @@ export const openQuestions = [
 
 // Newest first within each project.
 export const findings = [
-  { id: "floor-reach", project: "Mobile robot", date: "2026-12-30", title: "The arms stop 10 cm above the floor",
+  { id: "floor-reach", project: "Mobile robot", date: "2026-12-30", title: "The first design stopped 10 cm above the floor",
     before: "The robot was designed to pick tools off a 30 cm bench, with its shoulders level with the bench top.",
     found: "Its job is now picking up trash from the floor. By calculation, the fingertips of the first design stop about 10 cm above it.",
     after: "The shoulders now lean 45° forward and the head camera points further down. By calculation, the hands reach the floor from 3 to 23 cm past the bumper. Nothing had been printed yet, so the change cost drawing time only." },
@@ -266,7 +266,7 @@ export const findings = [
     before: "The red button cuts motor power, so everything stops.",
     found: "In the first wiring plan it cut only the wheels. The arms had their own supply and would have kept moving.",
     after: "Both arm supplies now sit after the same relay. The catch is that the arms drop when the button is pressed." },
-  { id: "lidar-blind", project: "Mobile robot", date: "2026-12-30", title: "The LiDAR can't see the bench it drives to",
+  { id: "lidar-blind", project: "Mobile robot", date: "2026-12-30", title: "The LiDAR couldn't see the bench",
     before: "The LiDAR finds everything the robot could hit.",
     found: "It scans one flat slice, 158 mm above the floor. The bench top is at 300 mm, so the scan passes underneath and sees only the legs.",
     after: "The body gets a second bumper at bench height, and the area under the bench was to be marked on the map as somewhere not to drive. The bench is gone from the job now, but the same blind spot covers trash lying on the floor, so the cameras have to find it." },

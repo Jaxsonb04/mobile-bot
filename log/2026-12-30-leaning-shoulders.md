@@ -2,7 +2,7 @@
 date: 2026-12-30
 order: 1
 title: The shoulders lean, and a simulation catches a weak mount
-photo: job.jpg | 1320 | 1218 | Render of the robot holding a crumpled paper over a trash bin with one arm, while the other picks an empty can up from the floor | A render of poses from the simulation
+photo: job.webp | 1278 | 1169 | Render of the robot holding a crumpled paper over a trash bin with one arm, while the other picks an empty can up from the floor | A render of poses from the simulation
 project: Mobile robot
 ---
 The arms now reach the floor in the 3D design. Each shoulder leans 45° forward, and the head camera points 45° down. By calculation, the hands reach the floor from 3 to 23 cm past the bumper.

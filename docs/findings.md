@@ -4,7 +4,7 @@
 
 What I expected, what I found and what changed, newest first.
 
-## The arms stop 10 cm above the floor
+## The first design stopped 10 cm above the floor
 
 December 30, 2026 · Mobile robot
 
@@ -44,7 +44,7 @@ December 30, 2026 · Mobile robot
 - **Found:** In the first wiring plan it cut only the wheels. The arms had their own supply and would have kept moving.
 - **Changed:** Both arm supplies now sit after the same relay. The catch is that the arms drop when the button is pressed.
 
-## The LiDAR can't see the bench it drives to
+## The LiDAR couldn't see the bench
 
 December 30, 2026 · Mobile robot
 
