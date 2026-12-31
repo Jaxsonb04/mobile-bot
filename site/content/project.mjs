@@ -6,6 +6,7 @@ export const site = {
   author: "Jaxson Bie",
   github: "https://github.com/Jaxsonb04",
   repo: "https://github.com/Jaxsonb04/mobile-bot",
+  repoPublic: false, // While the repo is private, the pages leave out links to it. Set to true once it is public.
   armRepo: "https://github.com/Jaxsonb04/so101-pi05",
   asOf: "2026-12-30",
 };

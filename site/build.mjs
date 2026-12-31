@@ -90,6 +90,7 @@ const NOW = { "Where it stands": "Status", "The first robot": "First robot", "Wh
 
 const page = (file, { title, description, body, scripts = [], styles = [] }) => {
   body += explore(file);
+  if (!site.repoPublic) body = body.replace(new RegExp(`<a href="${site.repo}[^"]*">(.*?)</a>`, "gs"), "$1");
   body = body.replace(/ data-spy="([^"]+)"/g, (m, name) => (NOW[name] ? `${m} data-now="${NOW[name]}"` : m));
   const spots = [...body.matchAll(/ id="([^"]+)" data-spy="([^"]+)"/g)].map((m) => [m[1], m[2]]);
   const list = `<ol>${each(spots, ([id, name]) => `<li><a href="#${id}">${name}</a></li>`)}</ol>`;
@@ -125,7 +126,7 @@ const page = (file, { title, description, body, scripts = [], styles = [] }) => 
 ${body.replace("<!--contents-->", `<nav class="side-toc" aria-label="Contents">${list}</nav>`)}
 </main>
 <footer class="panel deep foot">
-  <div><p class="name">Jaxson Bie</p><p><a href="${site.github}">GitHub profile</a><a href="${site.repo}">This project's code</a><a href="${site.armRepo}">The robot arm's code</a></p></div>
+  <div><p class="name">Jaxson Bie</p><p><a href="${site.github}">GitHub profile</a>${site.repoPublic ? `<a href="${site.repo}">This project's code</a>` : ""}<a href="${site.armRepo}">The robot arm's code</a></p></div>
   <div>
     <p>I do the building, wiring and testing by hand. I use Claude Code, an AI coding assistant, to research parts, draw the 3D design, check plans, and help write software and these pages.</p>
     <p>Arm design by <a href="https://github.com/TheRobotStudio/SO-ARM100">TheRobotStudio</a>. π0.5 by <a href="https://github.com/Physical-Intelligence/openpi">Physical Intelligence</a>. Robot software from <a href="https://github.com/huggingface/lerobot">Hugging Face LeRobot</a>. Drawings made with the <a href="https://github.com/wheresryan22/anatomy">Anatomy</a> kit.</p>
