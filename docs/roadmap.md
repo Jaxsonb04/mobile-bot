@@ -1,6 +1,8 @@
+<!-- Generated from site/content/project.mjs by `npm run build`. Edit it there. -->
+
 # Roadmap
 
-Status as of December 30, 2026: **0 of 21 pass tests met.** No part of the mobile base exists yet. Every number about it here is a target or a calculation.
+Status as of December 30, 2026: **0 of 22 pass tests met.** No part of the mobile base exists yet. The pictures are renders of the 3D design, and every number about it is a target or a calculation.
 
 ## Phase 1: One wheel
 
@@ -21,7 +23,7 @@ Finished when:
 
 Feb 22 to May 9, 2027 · 11 weeks
 
-**Turn one wheel into a robot that drives, stops safely and knows where it is.**
+**Turn one wheel into a robot that drives, stops on command and knows where it is.**
 
 - **Build:** Three wheel actuators on one CAN bus, a fused 24 V battery system, a hard-wired E-stop, a PLC that controls motor power, and a printed frame of my own design. A Raspberry Pi runs ROS 2 with a 50 Hz control loop, and a LiDAR maps the room.
 - **Train:** Homework 2, then a small simulator of the base in JAX. A policy trained there with PPO drives the real robot to a point.
@@ -54,11 +56,11 @@ Finished when:
 
 ## Phase 4: Drive and grab
 
-Jul 26 to Sep 19, 2027 · 8 weeks
+Jul 26 to Oct 10, 2027 · 11 weeks
 
 **Do the whole job once: drive, pick up a tool, drive back and put it away.**
 
-- **Build:** The arm goes on the base with a second camera. I record about 100 full tool runs by driving the robot myself, write the arm's forward and inverse kinematics, and calibrate both cameras.
+- **Build:** A second arm goes together first, in my own printed body, so the working one stays whole until the new one is proven. Then both arms go on the base, with a camera on each wrist and one in the head. I record about 100 full tool runs by driving the robot myself, write the arms' forward and inverse kinematics, and calibrate the cameras.
 - **Train:** Fine-tune π0.5 with the open openpi code. Train my own small policy with and without touch on the same data.
 - **Learn:** Arm kinematics, camera calibration, mobile teleoperation, time-synced data, serving a model over a network.
 
@@ -66,12 +68,13 @@ Finished when:
 
 - [ ] A repeatable score on 20 fixed layouts, three tries each.
 - [ ] The delay from camera to action is measured.
-- [ ] The arm touches a point the camera picked within 2 cm, 8 times out of 10.
+- [ ] Each arm touches a point the camera picked within 2 cm, 8 times out of 10, and either one can pick up a tool.
+- [ ] With both arms mounted, the E-stop cuts power to the wheels and both arms 20 times out of 20.
 - [ ] The same policy is scored with and without touch.
 
 ## Phase 5: Scale training
 
-Sep 20 to Nov 14, 2027 · 8 weeks
+Oct 11 to Dec 5, 2027 · 8 weeks
 
 **Take training from one machine to several, and measure what it gains and costs.**
 
@@ -87,7 +90,7 @@ Finished when:
 
 ## Phase 6: Learn from runs
 
-Nov 15 to Dec 26, 2027 · 6 weeks
+Dec 6, 2027 to Jan 16, 2028 · 6 weeks
 
 **Let the robot improve from its own attempts, and find out if it holds up with someone else using it.**
 
@@ -116,8 +119,4 @@ Finished when:
 
 - **The first motor board may not work.** Phase 3 allows time for a second version. The bought board keeps the robot running until mine passes.
 - **Learning from its own runs may not beat the first policy.** The result still counts if the comparison is fair, so the pass test asks for the comparison and not the win.
-- **The hours are estimates.** The dates assume about 12 hours a week. I'll compare that with my real pace after phase 1 and move them if needed.
-
-## The course behind it
-
-The training half follows [CS 185, Deep Reinforcement Learning](https://rail.eecs.berkeley.edu/deeprlcourse), from UC Berkeley. I'm studying it on my own from the public lectures and homework, not as an enrolled student. Each homework becomes a working piece of the robot: imitation learning trains the arm, policy gradients drive the base, and offline RL improves the policy from saved runs.
+- **The hours are estimates.** The dates assume about 12 hours a week. The second arm already added three weeks to phase 4. I'll compare the plan with my real pace after phase 1 and move them if needed.

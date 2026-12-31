@@ -1,25 +1,32 @@
+<!-- Generated from site/content/project.mjs by `npm run build`. Edit it there. -->
+
 # The planned robot
 
-A small base on three wheels carries the SO-101 arm from the [first project](https://github.com/Jaxsonb04/so101-pi05). It drives to a low bench, picks up a tool, and brings it back to the toolbox.
+<img src="../media/robot.jpg" width="420" alt="Render of the robot: a white six-sided body on three omni wheels, two jointed arms at the front, and a camera head on a thin neck">
 
-This is the plan as of December 30, 2026. The full 3D design is being drawn now, and none of the base is built. Details here may change once the design is settled.
+Two arms on a small base with three wheels. It drives to a low bench, picks up a tool, and brings it back to the toolbox. The arms keep the joint layout and servos of the SO-101 from the [first project](https://github.com/Jaxsonb04/so101-pi05), in printed bodies of my own.
+
+This is the approved design as of December 30, 2026. The picture is a render, and none of the base is built. The CAD source and measurements are in [hardware/cad](../hardware/cad).
 
 ## At a glance
 
 | | |
 | --- | --- |
 | **Job** | Drive to a low bench, pick up a tool, drive to the toolbox, drop it in |
+| **Size** | 388 mm wide, 345 mm long, 671 mm tall (from the 3D design, not yet measured) |
+| **Weight** | About 10.8 kg (calculated, not yet tested) |
 | **Base** | Three 4-inch omni wheels, so it can move in any direction and turn on the spot |
 | **Wheel motors** | Three brushless actuators with the gears, encoder and driver in one unit |
-| **Arm** | SO-101: five joints and a gripper, already built |
+| **Top speed** | About 1.1 m/s (calculated, not yet tested) |
+| **Arms** | Two matching arms in my own printed bodies, each with five joints and a gripper. They keep the joint layout and servos of the SO-101 |
+| **Reach** | About 21 cm past the edge of the bench with one arm, 15 cm with both together (calculated, not yet tested) |
+| **Lift** | About 780 g close to the bench edge, 100 g at full reach (calculated, not yet tested) |
 | **Power** | 24 V LiFePO4 battery, fused at the pack |
-| **Safety** | Hard-wired E-stop, plus a PLC that can only take motor power away |
+| **Stopping** | Hard-wired E-stop that cuts the wheels and the arms, plus a PLC that can only take motor power away |
 | **Network** | CAN at 1 Mbps to the wheels |
 | **Computer** | Raspberry Pi 5 with ROS 2 and a 50 Hz control loop |
-| **Senses** | Wrist camera, forward camera, 2D LiDAR, motion sensor, touch fingertips |
-| **Commands** | Nine numbers: six for the arm, three for the base |
-| **Weight** | About 8 kg (calculated, not yet tested) |
-| **Top speed** | About 1.1 m/s (calculated, not yet tested) |
+| **Senses** | A camera in the head and one on each wrist, a 2D LiDAR, a motion sensor, touch fingertips |
+| **Commands** | Fifteen numbers: six for each arm, three for the base |
 
 ## How it works
 
@@ -28,7 +35,7 @@ This is the plan as of December 30, 2026. The full 3D design is being drawn now,
 1. **24 V battery:** A bought LiFePO4 pack
 2. **Main fuse:** Right beside the pack
 3. **Motor-power relay:** Closed only while the E-stop and the PLC both allow it
-4. **Three wheel actuators:** Stop if commands stop
+4. **Wheels and arms:** The wheels also stop if commands stop
 
 **Driving.** Every wheel runs its own fast control loop. The Pi only sends targets.
 
@@ -44,11 +51,13 @@ This is the plan as of December 30, 2026. The full 3D design is being drawn now,
 3. **Policy server:** Turns camera views into actions
 4. **Robot:** Runs them, and is scored
 
-## Safety
+## How it stops
 
-- **The E-stop never depends on software.** Its button breaks the coil circuit of the motor-power relay directly, so it works even if a program hangs or an output sticks on. Its pass test runs with the PLC's output wired permanently on.
+- **The E-stop never depends on software.** Its button breaks the coil circuit of the motor-power relay directly, so it should work even if a program hangs or an output sticks on. Its pass test runs with the PLC's output wired permanently on.
+- **It cuts the arms too.** The arms get their power after the same relay, so they drop when the button is pressed. Hands stay out from under them.
 - **The PLC can only take power away.** It brings the motors up in order, checks that the relay really opened and closed, watches the voltages and the computer's heartbeat, and stays off after a fault until someone presses reset. It is an ordinary controller, not a safety-rated one.
 - **The wheels stop on silence.** If commands stop arriving, each wheel actuator is set to stop by itself. This gets tested on the bench first.
+- **It drives with its arms folded.** With both arms stretched out it could tip on an 8° slope. Folded, that rises to 21°. Both are calculated.
 
 ## Every major part
 
@@ -59,9 +68,10 @@ This is the plan as of December 30, 2026. The full 3D design is being drawn now,
 | Part | Which | What I do | When |
 | --- | --- | --- | --- |
 | Frame and wheel hubs | My own | My own CAD, printed; later a gearbox and one machined part | Phase 2 |
+| Arms | My own | Two printed arm bodies of my own around the SO-101's servos and joint layout | Phase 4 |
 | Motors and joints | My own | A brushless motor on the bench, then a complete joint | Phases 1, version 2 |
 | Motor control electronics | My own | My own control code, then my own controller board | Phases 1, 3 |
-| Power and safety | My own | 24 V system, fuses and E-stop. The battery pack is bought: a homemade lithium pack is a fire risk | Phase 2 |
+| Power and E-stop | My own | 24 V system, fuses and E-stop. The battery pack is bought: a homemade lithium pack is a fire risk | Phase 2 |
 | Machine control (PLC) | My own | Ladder logic that runs motor power and watches for faults | Phase 2 |
 
 ### Signals and sensing
@@ -71,7 +81,7 @@ This is the plan as of December 30, 2026. The full 3D design is being drawn now,
 | Communication | Proven | CAN, I2C, SPI and Ethernet, checked on the oscilloscope | Phases 1 to 3 |
 | Firmware | My own | C and C++ on STM32 chips, with timeouts and tests | Phases 1 to 3 |
 | Touch and force | My own | Printed fingertips that feel contact and slipping, then a force finger | Phases 3, version 2 |
-| LiDAR and cameras | Proven | A 2D laser scanner low on the frame, and two cameras | Phases 2, 4 |
+| LiDAR and cameras | Proven | A 2D laser scanner in the open gap of the body, and three cameras | Phases 2, 4 |
 
 ### Robot software
 
@@ -79,7 +89,7 @@ This is the plan as of December 30, 2026. The full 3D design is being drawn now,
 | --- | --- | --- | --- |
 | ROS 2 | Proven | My own nodes on top, with every drive logged and replayable | Phase 2 |
 | Mapping and navigation | Proven | slam_toolbox and Nav2 first, then my own filter and map | Phases 2, version 2 |
-| Arm math | My own | Forward and inverse kinematics for the SO-101 | Phase 4 |
+| Arm math | My own | Forward and inverse kinematics, for both arms | Phase 4 |
 | Computer vision | My own | Camera calibration and tag tracking, then two small models | Phases 4, version 2 |
 
 ### Learning
@@ -109,4 +119,5 @@ A bought part runs first, so there is always a working robot and a known result 
 - **Will the Pi's CAN board run at 1 Mbps?** Its page lists the Pi 5 but not a top speed. Test it with one actuator before building around it.
 - **Will the LiDAR driver build on ROS 2 Lyrical?** The maker's driver lists this LiDAR but not this ROS version. Build it from source on the bench first.
 - **Does OpenPLC run on the Arduino Opta without a paid license?** Its code suggests so. Confirm it in the editor before buying the Opta.
-- **Is 8 kg right?** It comes from adding up part weights. The 3D design is the first real check.
+- **Can the wheel actuators carry the robot?** Each wheel hangs directly on its actuator, and I haven't found a side-load limit from the maker. Ask before buying the second and third.
+- **How strong are the printed arms?** The lifting numbers come from the servos' rated torque. Print one arm, weigh it, and test it before trusting them.

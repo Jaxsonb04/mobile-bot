@@ -1,9 +1,11 @@
-// Builds the site into dist/, and docs/roadmap.md and docs/findings.md from the same content.
+// Builds the site into dist/, and the Markdown in docs/ from the same content.
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { marked } from "marked";
 import * as c from "./content/project.mjs";
+import { systems } from "./content/systems.mjs";
+import { figures, figureCss, figureJs } from "./figures/index.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
@@ -34,7 +36,7 @@ const entries = readdirSync(join(root, "log")).filter((f) => f.endsWith(".md")).
 // ---------- layout ----------
 const nav = [["robot.html", "Robot"], ["roadmap.html", "Roadmap"], ["findings.html", "Findings"], ["log.html", "Log"], ["arm.html", "First robot"]];
 
-const page = (file, { title, description, body }) => {
+const page = (file, { title, description, body, figs = false }) => {
   const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -45,10 +47,10 @@ const page = (file, { title, description, body }) => {
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#ff6b2c">
+<meta name="theme-color" content="#f0601f">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/BarlowSemiCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css">${figs ? '\n<link rel="stylesheet" href="figures.css">' : ""}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -65,15 +67,15 @@ ${body}
     <p><a href="${site.github}">GitHub profile</a><br><a href="${site.repo}">This project's code</a><br><a href="${site.armRepo}">The robot arm's code</a></p>
   </div>
   <div>
-    <p>I do the building, wiring and testing by hand. I use Claude Code, an AI coding assistant, to research parts, check plans, and help write software and these pages.</p>
-    <p>Arm design by <a href="https://github.com/TheRobotStudio/SO-ARM100">TheRobotStudio</a>. π0.5 by <a href="https://github.com/Physical-Intelligence/openpi">Physical Intelligence</a>. Robot software from <a href="https://github.com/huggingface/lerobot">Hugging Face LeRobot</a>.</p>
+    <p>I do the building, wiring and testing by hand. I use Claude Code, an AI coding assistant, to research parts, draw the 3D design, check plans, and help write software and these pages.</p>
+    <p>Arm design by <a href="https://github.com/TheRobotStudio/SO-ARM100">TheRobotStudio</a>. π0.5 by <a href="https://github.com/Physical-Intelligence/openpi">Physical Intelligence</a>. Robot software from <a href="https://github.com/huggingface/lerobot">Hugging Face LeRobot</a>. Drawings made with the <a href="https://github.com/wheresryan22/anatomy">Anatomy</a> kit.</p>
     <p>Status as of ${long(site.asOf)}.</p>
   </div>
-</footer>
+</footer>${figs ? '\n<script type="module" src="figures.js"></script>' : ""}
 </body>
 </html>
 `;
-  writeFileSync(join(dist, file), html);
+  writeFileSync(join(dist, file), html.replace(/>[^<]*E-stop[^<]*/g, (t) => t.replaceAll("E-stop", "E\u2060-\u2060stop"))); // keep E-stop on one line
 };
 
 const intro = (title, text) => `<section class="band intro"><h1>${title}</h1><p>${text}</p></section>`;
@@ -92,7 +94,7 @@ const timeline = () => {
   return `<section class="band track" aria-label="Project timeline">
   <div class="ruler" aria-hidden="true">${years}</div>
   <ol>${bars}</ol>
-  <p class="here" style="--l:${pct(day(site.asOf)).toFixed(3)}%"><span>Designing the robot, ${long(site.asOf)}</span></p>
+  <p class="here" style="--l:${pct(day(site.asOf)).toFixed(3)}%"><span>Design approved, ${long(site.asOf)}</span></p>
 </section>`;
 };
 
@@ -106,7 +108,7 @@ const footage = `<figure class="footage">
     <source src="media/arm-first-pass-wide.mp4" type="video/mp4">
   </video>
   <button type="button" id="play" aria-controls="footage">Pause</button>
-  <figcaption>What my first robot sees while it works: the overhead camera and the one on its wrist. Nobody is controlling it. November 10, 2026, shown at 3× speed.</figcaption>
+  <figcaption>What my first arm sees while it works: the overhead camera and the one on its wrist. Nobody is controlling it. November 10, 2026, shown at 3× speed.</figcaption>
 </figure>
 <script>
 {
@@ -114,6 +116,7 @@ const footage = `<figure class="footage">
   const label = () => { b.textContent = v.paused ? "Play" : "Pause"; };
   v.addEventListener("play", label); v.addEventListener("pause", label);
   b.addEventListener("click", () => { v.paused ? v.play().catch(() => {}) : v.pause(); });
+  if (matchMedia("(max-width: 700px)").matches) v.poster = "media/arm-first-pass-stacked.jpg";
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) { v.removeAttribute("autoplay"); v.pause(); }
   label();
 }
@@ -121,10 +124,48 @@ const footage = `<figure class="footage">
 
 const findingBody = (f) => `<dl><dt>What I expected</dt><dd>${f.before}</dd><dt>What I found</dt><dd>${f.found}</dd><dt>What changed</dt><dd>${f.after}</dd></dl>`;
 
+// ---------- pictures of the robot ----------
+const shots = JSON.parse(readFileSync(join(here, "content", "renders.json"), "utf8"));
+const render = (name, alt, extra = "") => `<img src="media/${name}.webp" width="${shots[name].w}" height="${shots[name].h}" alt="${esc(alt)}"${extra}>`;
+const lazy = ' loading="lazy"';
+
+const opened = (name, alt) => {
+  const list = c.inside[name], at = shots[name].at;
+  return `<div class="opened"><div class="shot">${render(name, alt, lazy)}${each(list, ([, part, , dx = 0, dy = 0], i) => {
+    if (!at[part]) throw new Error(`no position for "${part}" in ${name}`);
+    return `<i aria-hidden="true" style="left:${(at[part][0] * 100 + dx).toFixed(2)}%;top:${(at[part][1] * 100 + dy).toFixed(2)}%">${i + 1}</i>`;
+  })}</div><ol>${each(list, ([label, , text]) => `<li><b>${label}</b><span>${text}</span></li>`)}</ol></div>`;
+};
+
+const viewer = () => `<div class="viewer" data-viewer>
+  <div class="view"><canvas tabindex="0" role="img" aria-label="Interactive 3D drawing of the robot, made from its CAD. Use the arrow keys to turn it."></canvas><p class="wait">Loading the drawing</p><output></output></div>
+  <div class="tools"><label>Take apart <input type="range" min="0" max="100" value="0"></label><button type="button" class="act">Pause</button></div>
+  <div class="panel">
+    <div class="systems" role="group" aria-label="Choose a system">${each(systems, (s, i) => `<button type="button" data-show="${s.view}" aria-pressed="${!i}">${s.name}</button>`)}</div>
+    <div aria-live="polite">${each(systems, (s, i) => `<div data-view="${s.view}"${i ? " hidden" : ""}><h3>${s.title}</h3><p>${s.text}</p>${s.facts ? `<dl class="specs">${each(s.facts, ([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`)}</dl>` : `<ul>${each(s.parts, ([a, b]) => `<li><button type="button" data-part-name="${a}" aria-pressed="false"><b>${a.replace(/ \d$/, "").replace(/^Post$/, "Posts").replace("Left arm ", "Arm ")}</b><span>${b}</span></button></li>`)}</ul>`}</div>`)}</div>
+  </div>
+</div>
+<script src="robot3d/page.js" defer></script>`;
+
+// Orthographic renders at 2 px per mm, 600 x 760 mm, floor at z = 0. Drawn in mm.
+const sizes = () => {
+  const Z = (z) => 710 - z;
+  const line = (x1, y1, x2, y2) => `<path d="M${x1} ${y1}L${x2} ${y2}"/>`;
+  const tall = (x, z, from, text) => `<g>${line(x, Z(0), x, Z(z))}${line(x - 6, Z(0), x + 6, Z(0))}${line(from, Z(z), x + (from < x ? 6 : -6), Z(z))}<text x="${x}" y="${Z(z) - 9}" text-anchor="middle">${text}</text></g>`;
+  const wide = (a, b, text) => `<g>${line(a, Z(-28), b, Z(-28))}${line(a, Z(-14), a, Z(-36))}${line(b, Z(-14), b, Z(-36))}<text x="${(a + b) / 2}" y="${Z(-56)}" text-anchor="middle">${text}</text></g>`;
+  const view = (name, label, marks) => `<svg viewBox="-10 0 620 790" role="img" aria-label="${esc(label)}"><image href="media/${name}.webp" x="0" y="0" width="600" height="760"/>${marks}</svg>`;
+  return `<div class="sizes">${view("size-front", "Front view: 388 mm wide and 671 mm tall, with the arm bases 298 mm above the floor",
+    wide(106, 494, "388 mm") + tall(40, 671, 240, "671") + tall(556, 298, 440, "298"))}
+  ${view("size-side", "Side view: 345 mm long, with the LiDAR beam 158 mm above the floor and wheels 102 mm in diameter",
+    wide(240 - 197.4, 240 + 147.5, "345 mm") + tall(540, 158, 300, "158") + tall(460, 101.6, 350, "102"))}</div>`;
+};
+
 // ---------- pages ----------
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist, { recursive: true });
 cpSync(join(here, "static"), dist, { recursive: true });
+writeFileSync(join(dist, "figures.css"), figureCss);
+writeFileSync(join(dist, "figures.js"), figureJs);
 
 page("index.html", {
   title: "Mobile robot by Jaxson Bie",
@@ -133,12 +174,26 @@ page("index.html", {
 <section class="band hero">
   <div class="lead">
     <h1>A mobile robot, built from the motor up</h1>
-    <p>I built a robot arm that puts tools away on its own, as far as it can reach. Now I'm designing the robot that will carry it across the room: its electronics, its control code, and the training system that teaches it.</p>
+    <p>I built a robot arm that puts tools away on its own, as far as it can reach. This is the robot that will take two of them across the room. I'm building its electronics, its control code and the training system that teaches it.</p>
+    <p class="go"><a href="robot.html">See inside the robot</a><a href="roadmap.html">Read the roadmap</a></p>
   </div>
-  ${footage}
+  <figure>${render("hero", "Render of the robot: a white six-sided body on three omni wheels, two jointed arms at the front, and a camera head on a thin neck", ' fetchpriority="high"')}
+  <figcaption>A render of the approved design. The base isn't built yet.</figcaption></figure>
 </section>
 ${timeline()}
-<section class="band split">
+<section class="band split job-band">
+  <div>
+    <h2>What it will do</h2>
+    <ol class="job">
+      <li><b>Drive</b><span>Find its way to a low bench, 30 cm high.</span></li>
+      <li><b>Pick up</b><span>Grasp a tool with either arm, feeling for contact and slip.</span></li>
+      <li><b>Carry</b><span>Fold its arms and drive back across the room without dropping it.</span></li>
+      <li><b>Put away</b><span>Place it in the toolbox, then go back for the next one.</span></li>
+    </ol>
+  </div>
+  <figure>${render("bench", "Render of the robot at a low wooden bench, both arms reaching over the edge toward a screwdriver", lazy)}</figure>
+</section>
+<section class="band split fill">
   <h2>Where it stands</h2>
   <div>
     <p class="count"><b>${met} of ${tests.length}</b> pass tests met</p>
@@ -148,26 +203,14 @@ ${timeline()}
     </dl>
   </div>
 </section>
-<section class="band fill">
-  <h2>What it will do</h2>
-  <ol class="job">
-    <li><b>Drive</b><span>Find its way to a low bench, about 30 cm high.</span></li>
-    <li><b>Pick up</b><span>Grasp a tool with the arm, feeling for contact and slip.</span></li>
-    <li><b>Carry</b><span>Drive back across the room without dropping it.</span></li>
-    <li><b>Put away</b><span>Place it in the toolbox, then go back for the next one.</span></li>
-  </ol>
-  <p class="after">The robot should weigh about 8 kg by calculation. It runs on 24 V and rolls in any direction on three omni wheels. <a href="robot.html">See the whole robot</a></p>
-</section>
-<section class="band split">
-  <h2>Six phases, each with a test to pass</h2>
-  <div>
-    <ol class="phases">${each(phases, (p) => `<li><a href="roadmap.html#phase-${p.id}"><b>${p.name}</b><span>${p.goal}</span><small>${range(p.from, p.to)}</small></a></li>`)}</ol>
-    <p>The tests are written before the work starts. A phase ends when they pass, not when the date arrives. <a href="roadmap.html">Read the roadmap</a></p>
-  </div>
+<section class="band">
+  <div class="split"><h2>Six phases, each with tests to pass</h2><p class="prose">The tests are written before the work starts. A phase ends when they pass, not when the date arrives. The first four build the robot. The last two make it better at its job. <a href="roadmap.html">Read the roadmap</a></p></div>
+  <ol class="stages">${each(phases, (p) => `<li><a href="roadmap.html#phase-${p.id}">${p.id < 5 ? render(`stage-${p.id}`, "", lazy) : ""}<b>${p.name}</b><span>${p.goal}</span><small>${range(p.from, p.to)}</small></a></li>`)}</ol>
 </section>
 <section class="band dark">
   <h2>What the first robot proved</h2>
-  <div class="cols two">
+  ${footage}
+  <div class="cols two proved">
     <div>
       <p>In six weeks I built two arms from parts, recorded 153 demonstrations, and fine-tuned π0.5, an open robot model, to put a set of tools into a box.</p>
       <p>The first model never solved the right side of the table. Only 8% of its examples were there. After I recorded more, that side became its best.</p>
@@ -182,7 +225,7 @@ ${timeline()}
 <section class="band split">
   <h2>What I've found so far</h2>
   <div>
-    <div class="cols three teasers">${each(["hours", "battery-voltage", "startup-theory"].map((id) => c.findings.find((f) => f.id === id)), (f) => `<a href="findings.html#${f.id}"><b>${f.title}</b><span>${f.after}</span></a>`)}</div>
+    <div class="cols three teasers">${each(["design-check", "tipping", "startup-theory"].map((id) => c.findings.find((f) => f.id === id)), (f) => `<a href="findings.html#${f.id}"><b>${f.title}</b><span>${f.after}</span></a>`)}</div>
     <p><a href="findings.html">All ${c.findings.length} findings</a></p>
   </div>
 </section>
@@ -194,15 +237,27 @@ ${timeline()}
 
 page("robot.html", {
   title: "The robot",
-  description: "The planned robot: three omni wheels, a 24 V power system, a PLC, a Raspberry Pi running ROS 2, and the SO-101 arm. What each part does and which ones I make myself.",
+  description: "The approved design: two arms on a three-wheeled base, a 24 V power system, a PLC, a LiDAR and a Raspberry Pi running ROS 2. What each part does and which ones I make myself.",
+  figs: true,
   body: `
-${intro("The robot", "A small base on three wheels carries the arm I already built. It drives to a low bench, picks up a tool, and brings it back to the toolbox. This is the plan. The full 3D design is being drawn now, and none of the base is built.")}
-<section class="band split">
-  <h2>At a glance</h2>
-  <dl class="specs">${each(c.specs, ([k, v, tag]) => `<div><dt>${k}</dt><dd>${v}${tag ? ` <em>${tag}, not yet tested</em>` : ""}</dd></div>`)}</dl>
-</section>
+${intro("The robot", "Two arms on a small base with three wheels. It drives to a low bench, picks up a tool, and brings it back to the toolbox. These are renders of the approved design. None of the base is built yet.")}
 <section class="band fill">
-  <h2>How it works</h2>
+  <div class="split"><h2>How every part works</h2><p class="prose">Every shape comes from the robot's CAD. Pick a system to see how it works, drag to turn the robot, or slide it apart. The colored routes show what connects to what, not where the wires run.</p></div>
+  ${viewer()}
+</section>
+<section class="band">
+  <div class="split"><h2>With the covers off</h2><p class="prose">The heavy parts sit at the bottom, the LiDAR gets the open gap in the middle, and the computer and controls sit under the top deck.</p></div>
+  ${opened("front", "The robot from the front with its body covers removed, showing three decks, the LiDAR and the electronics")}
+  ${opened("back", "The robot from the back with its body covers removed, showing the PLC, the motor relay and the battery")}
+</section>
+<section class="band split fill">
+  <h2>Size and numbers</h2>
+  <div>${sizes()}
+  <dl class="specs">${each(c.specs, ([k, v, tag]) => `<div><dt>${k}</dt><dd>${v}${tag ? ` <em>${tag}, not yet ${tag === "calculated" ? "tested" : "measured"}</em>` : ""}</dd></div>`)}</dl></div>
+</section>
+<section class="band">
+  <h2>What happens when it runs</h2>
+  ${figures.power ?? ""}
   ${each(c.chains, (ch) => `<div class="chain"><h3>${ch.name}</h3><p>${ch.why}</p><ol>${each(ch.steps, ([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`)}</ol></div>`)}
 </section>
 <section class="band split">
@@ -221,11 +276,13 @@ ${intro("The robot", "A small base on three wheels carries the arm I already bui
   </table>
 </section>
 <section class="band split">
-  <h2>Safety</h2>
+  <h2>How it stops</h2>
   <div class="prose">
-    <p><b>The E-stop never depends on software.</b> Its button breaks the coil circuit of the motor-power relay directly, so it works even if a program hangs or an output sticks on. The pass test proves this with the PLC's output wired permanently on.</p>
+    <p><b>The E-stop never depends on software.</b> Its button breaks the coil circuit of the motor-power relay directly, so it should work even if a program hangs or an output sticks on. The pass test checks this with the PLC's output wired permanently on.</p>
+    <p><b>It cuts the arms too.</b> The arms get their power after the same relay, so they drop when the button is pressed. Hands stay out from under them.</p>
     <p><b>The PLC can only take power away.</b> It brings the motors up in order, checks that the relay really opened and closed, watches the voltages and the computer's heartbeat, and stays off after a fault until someone presses reset. It is an ordinary controller, not a safety-rated one.</p>
-    <p><b>The wheels stop on silence.</b> If commands stop arriving, each wheel actuator stops by itself.</p>
+    <p><b>The wheels stop on silence.</b> If commands stop arriving, each wheel actuator is set to stop by itself.</p>
+    <p><b>It drives with its arms folded.</b> With both arms stretched out it could tip on an 8° slope. Folded, that rises to 21°. Both are calculated.</p>
   </div>
 </section>
 <section class="band split">
@@ -237,13 +294,15 @@ ${intro("The robot", "A small base on three wheels carries the arm I already bui
 page("roadmap.html", {
   title: "Roadmap",
   description: "Six phases from one motor on a bench to a robot that learns from its own runs, each with its goal, what gets built, and the tests that end it.",
+  figs: true,
   body: `
 ${intro("Roadmap", `Six phases take the robot from one motor on a bench to a two-week trial with someone else using it. Each phase has a goal, a build, and tests that decide when it is finished. So far, ${met} of ${tests.length} tests are met. Phase 1 is planned to start on ${long(phases[0].from)}.`)}
 ${timeline()}
 ${each(phases, (p) => `<section class="band split phase" id="phase-${p.id}">
-  <div><h2>${p.name}</h2><p class="when">Phase ${p.id}<br>${range(p.from, p.to)}<br>${p.weeks} weeks, ${p.state === "planned" ? "not started" : p.state === "now" ? "in progress" : "finished"}</p></div>
+  <div class="side"><h2>${p.name}</h2><p class="when">Phase ${p.id}<br>${range(p.from, p.to)}<br>${p.weeks} weeks, ${p.state === "planned" ? "not started" : p.state === "now" ? "in progress" : "finished"}</p>${p.id < 5 ? render(`stage-${p.id}`, ["Render of one wheel and its motor, with the rest of the robot faded", "Render of the wheeled base with its decks, LiDAR and electronics, with the arms faded", "Render of the base with the touch fingertips added, with the arms faded", "Render of the whole robot"][p.id - 1], lazy) : ""}</div>
   <div>
     <p class="goal">${p.goal}</p>
+    ${figures[p.id] ?? ""}
     <div class="cols two"><div><h3>Build</h3><p>${p.build}</p></div><div><h3>Train</h3><p>${p.train}</p></div></div>
     <h3>Learn</h3><p>${p.learn.join(", ")}.</p>
     <h3>Finished when</h3>${testList(p)}
@@ -260,7 +319,7 @@ ${each(phases, (p) => `<section class="band split phase" id="phase-${p.id}">
 <section class="band split">
   <h2>The course behind it</h2>
   <div class="prose">
-    <p>The training half follows <a href="https://rail.eecs.berkeley.edu/deeprlcourse">CS 185, Deep Reinforcement Learning</a>, from UC Berkeley. I'm studying it on my own from the public lectures and homework, not as an enrolled student. Each homework becomes a working piece of the robot: imitation learning trains the arm, policy gradients drive the base, and offline RL improves the policy from saved runs.</p>
+    <p>The training half follows <a href="https://rail.eecs.berkeley.edu/deeprlcourse">CS 185, Deep Reinforcement Learning</a>, from UC Berkeley. I'm studying it on my own from the public lectures and homework, not as an enrolled student. Each homework becomes a working piece of the robot: imitation learning trains the arms, policy gradients drive the base, and offline RL improves the policy from saved runs.</p>
   </div>
 </section>`,
 });
@@ -362,4 +421,49 @@ ${long(f.date)} · ${f.project}
 - **Found:** ${f.found}
 - **Changed:** ${f.after}
 `).join("\n")}`);
+const when = (w) => (/^\d$/.test(w) ? `Phase ${w}` : `Phases ${w}`).replace("Phases V2", "Version 2").replace("V2", "version 2");
+writeFileSync(join(root, "docs", "robot.md"), `${gen}# The planned robot
+
+<img src="../media/robot.jpg" width="420" alt="Render of the robot: a white six-sided body on three omni wheels, two jointed arms at the front, and a camera head on a thin neck">
+
+Two arms on a small base with three wheels. It drives to a low bench, picks up a tool, and brings it back to the toolbox. The arms keep the joint layout and servos of the SO-101 from the [first project](https://github.com/Jaxsonb04/so101-pi05), in printed bodies of my own.
+
+This is the approved design as of ${long(site.asOf)}. The picture is a render, and none of the base is built. The CAD source and measurements are in [hardware/cad](../hardware/cad).
+
+## At a glance
+
+| | |
+| --- | --- |
+${c.specs.map(([k,v,t])=>`| **${k}** | ${v}${t?` (${t}, not yet ${t === "calculated" ? "tested" : "measured"})`:""} |`).join("\n")}
+
+## How it works
+
+${c.chains.map(ch=>`**${ch.name}.** ${ch.why}\n\n${ch.steps.map(([a,b],i)=>`${i+1}. **${a}:** ${b}`).join("\n")}`).join("\n\n")}
+
+## How it stops
+
+- **The E-stop never depends on software.** Its button breaks the coil circuit of the motor-power relay directly, so it should work even if a program hangs or an output sticks on. Its pass test runs with the PLC's output wired permanently on.
+- **It cuts the arms too.** The arms get their power after the same relay, so they drop when the button is pressed. Hands stay out from under them.
+- **The PLC can only take power away.** It brings the motors up in order, checks that the relay really opened and closed, watches the voltages and the computer's heartbeat, and stays off after a fault until someone presses reset. It is an ordinary controller, not a safety-rated one.
+- **The wheels stop on silence.** If commands stop arriving, each wheel actuator is set to stop by itself. This gets tested on the bench first.
+- **It drives with its arms folded.** With both arms stretched out it could tip on an 8° slope. Folded, that rises to 21°. Both are calculated.
+
+## Every major part
+
+"My own" means I make my own version. "Proven" means I use a bought or open-source one and learn how it works.
+
+${c.parts.map(([g,rows])=>`### ${g}\n\n| Part | Which | What I do | When |\n| --- | --- | --- | --- |\n${rows.map(([n,d,w,t])=>`| ${n} | ${d==="build"?"My own":"Proven"} | ${w} | ${when(t)} |`).join("\n")}`).join("\n\n")}
+
+## Bought first, then replaced by mine
+
+A bought part runs first, so there is always a working robot and a known result to beat. Mine goes on only after it passes the same test.
+
+| Part | Starts with | Then mine | Swapped in when |
+| --- | --- | --- | --- |
+${c.swaps.map(r=>`| ${r.join(" | ")} |`).join("\n")}
+
+## Still open
+
+${c.openQuestions.map(([q,a])=>`- **${q}** ${a}`).join("\n")}
+`);
 console.log(`built ${nav.length + 1} pages, ${entries.length} log entries, ${met}/${tests.length} tests met`);

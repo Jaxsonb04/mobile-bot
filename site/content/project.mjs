@@ -1,4 +1,4 @@
-// The single source for the site, docs/roadmap.md and docs/findings.md.
+// The single source for the site, and the Markdown in docs/.
 // Change status here, then run `npm run build`.
 
 export const site = {
@@ -11,15 +11,15 @@ export const site = {
 };
 
 export const status = {
-  headline: "Designing the whole robot before building any of it",
+  headline: "The design is approved. Nothing on the base is built yet",
   done: [
-    ["Two robot arms, built from parts", "The follower arm rides on this robot. It already puts tools away on its own."],
-    ["A plan with pass tests", "Six phases, each with a measurable test written before the work starts."],
-    ["Parts for the first wheel, chosen", "Each one checked for price, stock and voltage limits."],
+    ["Two robot arms, built from parts", "One learned to put tools away on its own. Its servos will move into this robot."],
+    ["The whole robot, designed", "Every part is placed in 3D, and the main sizes are checked against the makers' drawings and pages."],
+    ["A plan with pass tests", "Six phases, each with measurable tests written before the work starts."],
   ],
-  now: [["The full design", "Every part placed in 3D, to check reach, balance and space before anything is cut or printed."]],
+  now: [["The last open sizes", "A wheel, the camera boards and the Raspberry Pi still need measuring by hand, and the E-stop and motor relay need choosing."]],
   next: [["One wheel on the bench", "Phase 1 is planned to start January 4, 2027: one brushless motor, turned by my own control code."]],
-  not: "No part of the mobile base exists yet. Every number about it on this site is a target or a calculation.",
+  not: "No part of the mobile base exists yet. The pictures are renders of the 3D design, and every number about it is a target or a calculation.",
 };
 
 // Set met: true on a test only when the result is written up in log/.
@@ -37,7 +37,7 @@ export const phases = [
   },
   {
     id: 2, name: "Rolling base", from: "2027-02-22", to: "2027-05-09", weeks: 11, state: "planned",
-    goal: "Turn one wheel into a robot that drives, stops safely and knows where it is.",
+    goal: "Turn one wheel into a robot that drives, stops on command and knows where it is.",
     build: "Three wheel actuators on one CAN bus, a fused 24 V battery system, a hard-wired E-stop, a PLC that controls motor power, and a printed frame of my own design. A Raspberry Pi runs ROS 2 with a 50 Hz control loop, and a LiDAR maps the room.",
     learn: ["Power budgets", "wiring harnesses", "PLC ladder logic", "ROS 2", "SLAM and navigation", "failure analysis"],
     train: "Homework 2, then a small simulator of the base in JAX. A policy trained there with PPO drives the real robot to a point.",
@@ -63,20 +63,21 @@ export const phases = [
     ],
   },
   {
-    id: 4, name: "Drive and grab", from: "2027-07-26", to: "2027-09-19", weeks: 8, state: "planned",
+    id: 4, name: "Drive and grab", from: "2027-07-26", to: "2027-10-10", weeks: 11, state: "planned",
     goal: "Do the whole job once: drive, pick up a tool, drive back and put it away.",
-    build: "The arm goes on the base with a second camera. I record about 100 full tool runs by driving the robot myself, write the arm's forward and inverse kinematics, and calibrate both cameras.",
+    build: "A second arm goes together first, in my own printed body, so the working one stays whole until the new one is proven. Then both arms go on the base, with a camera on each wrist and one in the head. I record about 100 full tool runs by driving the robot myself, write the arms' forward and inverse kinematics, and calibrate the cameras.",
     learn: ["Arm kinematics", "camera calibration", "mobile teleoperation", "time-synced data", "serving a model over a network"],
     train: "Fine-tune π0.5 with the open openpi code. Train my own small policy with and without touch on the same data.",
     tests: [
       { t: "A repeatable score on 20 fixed layouts, three tries each." },
       { t: "The delay from camera to action is measured." },
-      { t: "The arm touches a point the camera picked within 2 cm, 8 times out of 10." },
+      { t: "Each arm touches a point the camera picked within 2 cm, 8 times out of 10, and either one can pick up a tool." },
+      { t: "With both arms mounted, the E-stop cuts power to the wheels and both arms 20 times out of 20." },
       { t: "The same policy is scored with and without touch." },
     ],
   },
   {
-    id: 5, name: "Scale training", from: "2027-09-20", to: "2027-11-14", weeks: 8, state: "planned",
+    id: 5, name: "Scale training", from: "2027-10-11", to: "2027-12-05", weeks: 8, state: "planned",
     goal: "Take training from one machine to several, and measure what it gains and costs.",
     build: "The phase 3 pipeline on 1, 2 and 4 rented GPUs, then on 16 TPU chips across four machines. A job queue over two small Kubernetes clusters, with priorities, fair sharing and a controller that picks where each job runs.",
     learn: ["Device meshes and sharding", "multi-host startup", "profiling", "Slurm and Kubernetes", "recovery from lost machines"],
@@ -88,7 +89,7 @@ export const phases = [
     ],
   },
   {
-    id: 6, name: "Learn from runs", from: "2027-11-15", to: "2027-12-26", weeks: 6, state: "planned",
+    id: 6, name: "Learn from runs", from: "2027-12-06", to: "2028-01-16", weeks: 6, state: "planned",
     goal: "Let the robot improve from its own attempts, and find out if it holds up with someone else using it.",
     build: "A two-week field trial with a real user who starts the robot from my checklist, reports faults and asks for changes.",
     learn: ["Offline reinforcement learning", "value functions", "supporting a user", "honest evaluation"],
@@ -106,7 +107,7 @@ export const timeline = [
   { name: "Robot arms", from: "2026-10-03", to: "2026-11-15", state: "done", href: "arm.html" },
   { name: "Design", from: "2026-12-29", to: "2027-01-03", state: "now", href: "log.html" },
   ...phases.map(({ id, name, from, to, state }) => ({ name, from, to, state, href: `roadmap.html#phase-${id}` })),
-  { name: "Version 2", from: "2027-12-27", to: "2028-07-31", state: "planned", href: "roadmap.html#version-2" },
+  { name: "Version 2", from: "2028-01-17", to: "2028-07-31", state: "planned", href: "roadmap.html#version-2" },
 ];
 
 export const version2 = [
@@ -123,27 +124,50 @@ export const version2 = [
 export const risks = [
   ["The first motor board may not work", "Phase 3 allows time for a second version. The bought board keeps the robot running until mine passes."],
   ["Learning from its own runs may not beat the first policy", "The result still counts if the comparison is fair, so the pass test asks for the comparison and not the win."],
-  ["The hours are estimates", "The dates assume about 12 hours a week. I'll compare that with my real pace after phase 1 and move them if needed."],
+  ["The hours are estimates", "The dates assume about 12 hours a week. The second arm already added three weeks to phase 4. I'll compare the plan with my real pace after phase 1 and move them if needed."],
 ];
 
 export const specs = [
   ["Job", "Drive to a low bench, pick up a tool, drive to the toolbox, drop it in"],
+  ["Size", "388 mm wide, 345 mm long, 671 mm tall", "from the 3D design"],
+  ["Weight", "About 10.8 kg", "calculated"],
   ["Base", "Three 4-inch omni wheels, so it can move in any direction and turn on the spot"],
   ["Wheel motors", "Three brushless actuators with the gears, encoder and driver in one unit"],
-  ["Arm", "SO-101: five joints and a gripper, already built"],
+  ["Top speed", "About 1.1 m/s", "calculated"],
+  ["Arms", "Two matching arms in my own printed bodies, each with five joints and a gripper. They keep the joint layout and servos of the SO-101"],
+  ["Reach", "About 21 cm past the edge of the bench with one arm, 15 cm with both together", "calculated"],
+  ["Lift", "About 780 g close to the bench edge, 100 g at full reach", "calculated"],
   ["Power", "24 V LiFePO4 battery, fused at the pack"],
-  ["Safety", "Hard-wired E-stop, plus a PLC that can only take motor power away"],
+  ["Stopping", "Hard-wired E-stop that cuts the wheels and the arms, plus a PLC that can only take motor power away"],
   ["Network", "CAN at 1 Mbps to the wheels"],
   ["Computer", "Raspberry Pi 5 with ROS 2 and a 50 Hz control loop"],
-  ["Senses", "Wrist camera, forward camera, 2D LiDAR, motion sensor, touch fingertips"],
-  ["Commands", "Nine numbers: six for the arm, three for the base"],
-  ["Weight", "About 8 kg", "calculated"],
-  ["Top speed", "About 1.1 m/s", "calculated"],
+  ["Senses", "A camera in the head and one on each wrist, a 2D LiDAR, a motion sensor, touch fingertips"],
+  ["Commands", "Fifteen numbers: six for each arm, three for the base"],
 ];
+
+// Where each number sits on the opened-up renders, as a part name from the CAD.
+export const inside = {
+  front: [
+    ["Head camera", "Head camera lens", "Looks down over the bench and both hands."],
+    ["Wrist camera", "arm1 Wrist camera lens", "One on each arm, so the policy sees the tool up close as the gripper closes."],
+    ["Shoulder", "arm1 Shoulder pod", "Sits 298 mm up, level with the bench it works at."],
+    ["Raspberry Pi 5", "Raspberry Pi 5", "Runs ROS 2 and sends the wheels 50 targets a second.", 1, -1.5],
+    ["LiDAR", "LiDAR head", "Turns in the open gap around the body, 158 mm above the floor, to map the room.", 1.5, 5.5],
+    ["Wheel actuator", "Wheel actuator 3", "Motor, gears, encoder and driver in one unit, on the CAN bus."],
+    ["Omni wheel", "Omni wheel 1", "Rolls forward like a normal wheel and slides sideways on its rollers."],
+  ],
+  back: [
+    ["E-stop", "E-stop button", "Cuts power to the wheels and arms directly, with no software in between.", 0, -4.5],
+    ["Start and reset", "Start button", "After a fault, motor power stays off until someone presses reset.", 0, -2.5],
+    ["PLC", "PLC, Arduino Opta", "Watches the voltages, the relay and the computer's heartbeat. Visible through the rear window."],
+    ["Motor relay", "Motor relay", "Closed only while the E-stop and the PLC both allow it."],
+    ["Battery", "24 V battery", "24 V, 10 Ah and 2.4 kg, as low as it can go to keep the robot steady. It slides out through a side door."],
+  ],
+};
 
 export const chains = [
   { name: "Motor power", why: "The E-stop button opens the relay directly, whatever the software is doing.",
-    steps: [["24 V battery", "A bought LiFePO4 pack"], ["Main fuse", "Right beside the pack"], ["Motor-power relay", "Closed only while the E-stop and the PLC both allow it"], ["Three wheel actuators", "Stop if commands stop"]] },
+    steps: [["24 V battery", "A bought LiFePO4 pack"], ["Main fuse", "Right beside the pack"], ["Motor-power relay", "Closed only while the E-stop and the PLC both allow it"], ["Wheels and arms", "The wheels also stop if commands stop"]] },
   { name: "Driving", why: "Every wheel runs its own fast control loop. The Pi only sends targets.",
     steps: [["LiDAR, cameras, motion sensor", "What the robot senses"], ["Raspberry Pi 5", "ROS 2, 50 targets a second"], ["CAN bus", "1 Mbps"], ["Wheel actuators", "Position, speed and torque loops"]] },
   { name: "Learning", why: "The model is too large for the robot, so it runs on a rented GPU and answers over the network.",
@@ -154,21 +178,22 @@ export const chains = [
 export const parts = [
   ["Hardware", [
     ["Frame and wheel hubs", "build", "My own CAD, printed; later a gearbox and one machined part", "2"],
+    ["Arms", "build", "Two printed arm bodies of my own around the SO-101's servos and joint layout", "4"],
     ["Motors and joints", "build", "A brushless motor on the bench, then a complete joint", "1, V2"],
     ["Motor control electronics", "build", "My own control code, then my own controller board", "1, 3"],
-    ["Power and safety", "build", "24 V system, fuses and E-stop. The battery pack is bought: a homemade lithium pack is a fire risk", "2"],
+    ["Power and E-stop", "build", "24 V system, fuses and E-stop. The battery pack is bought: a homemade lithium pack is a fire risk", "2"],
     ["Machine control (PLC)", "build", "Ladder logic that runs motor power and watches for faults", "2"],
   ]],
   ["Signals and sensing", [
     ["Communication", "use", "CAN, I2C, SPI and Ethernet, checked on the oscilloscope", "1 to 3"],
     ["Firmware", "build", "C and C++ on STM32 chips, with timeouts and tests", "1 to 3"],
     ["Touch and force", "build", "Printed fingertips that feel contact and slipping, then a force finger", "3, V2"],
-    ["LiDAR and cameras", "use", "A 2D laser scanner low on the frame, and two cameras", "2, 4"],
+    ["LiDAR and cameras", "use", "A 2D laser scanner in the open gap of the body, and three cameras", "2, 4"],
   ]],
   ["Robot software", [
     ["ROS 2", "use", "My own nodes on top, with every drive logged and replayable", "2"],
     ["Mapping and navigation", "use", "slam_toolbox and Nav2 first, then my own filter and map", "2, V2"],
-    ["Arm math", "build", "Forward and inverse kinematics for the SO-101", "4"],
+    ["Arm math", "build", "Forward and inverse kinematics, for both arms", "4"],
     ["Computer vision", "build", "Camera calibration and tag tracking, then two small models", "4, V2"],
   ]],
   ["Learning", [
@@ -192,19 +217,36 @@ export const openQuestions = [
   ["Will the Pi's CAN board run at 1 Mbps?", "Its page lists the Pi 5 but not a top speed. Test it with one actuator before building around it."],
   ["Will the LiDAR driver build on ROS 2 Lyrical?", "The maker's driver lists this LiDAR but not this ROS version. Build it from source on the bench first."],
   ["Does OpenPLC run on the Arduino Opta without a paid license?", "Its code suggests so. Confirm it in the editor before buying the Opta."],
-  ["Is 8 kg right?", "It comes from adding up part weights. The 3D design is the first real check."],
+  ["Can the wheel actuators carry the robot?", "Each wheel hangs directly on its actuator, and I haven't found a side-load limit from the maker. Ask before buying the second and third."],
+  ["How strong are the printed arms?", "The lifting numbers come from the servos' rated torque. Print one arm, weigh it, and test it before trusting them."],
 ];
 
 // Newest first within each project.
 export const findings = [
+  { id: "design-check", project: "Mobile robot", date: "2026-12-30", title: "The finished drawing still had parts that didn't fit",
+    before: "The 3D design looked right, so the sizes were probably right.",
+    found: "Checking it against the makers' drawings and pages showed otherwise. Each wheel motor cut 3 mm into its bracket, the battery was 7 mm taller than its door, and the new elbow jammed when folded past about 40°.",
+    after: "All fixed in the CAD before printing anything. The elbow now folds to 60°, less than the original arm's 97°, so that limit goes into the software." },
+  { id: "tipping", project: "Mobile robot", date: "2026-12-30", title: "With both arms out, a gentle ramp could tip it",
+    before: "The battery sits low, so the robot should be steady in any pose.",
+    found: "By calculation, reaching forward with both arms and 300 g in each hand, it could tip on an 8° slope. With the arms folded, that rises to 21°.",
+    after: "It drives only with its arms folded. That becomes a rule in the software." },
+  { id: "estop-arms", project: "Mobile robot", date: "2026-12-30", title: "The E-stop left the arms running",
+    before: "The red button cuts motor power, so everything stops.",
+    found: "In the first wiring plan it cut only the wheels. The arms had their own supply and would have kept moving.",
+    after: "Both arm supplies now sit after the same relay. The catch is that the arms drop when the button is pressed." },
+  { id: "lidar-blind", project: "Mobile robot", date: "2026-12-30", title: "The LiDAR can't see the bench it drives to",
+    before: "The LiDAR finds everything the robot could hit.",
+    found: "It scans one flat slice, 158 mm above the floor. The bench top is at 300 mm, so the scan passes underneath and sees only the legs.",
+    after: "The body gets a second bumper at bench height, and the area under the bench will be marked on the map as somewhere not to drive." },
   { id: "hours", project: "Mobile robot", date: "2026-12-29", title: "The first plan needed 930 hours, and the year has 612",
     before: "One year of work, with every custom part included.",
     found: "Adding up my estimate for each task came to about 930 hours. At 12 hours a week, 51 weeks gives 612.",
-    after: "Split into two versions. Version 1 is a complete robot by December 2027. The extra builds moved to 2028, and nothing was deleted." },
+    after: "Split into two versions. Version 1 is a complete robot. The extra builds moved to a second version in 2028, and nothing was deleted. Adding the second arm later moved the end of version 1 from December to January 2028." },
   { id: "bench-height", project: "Mobile robot", date: "2026-12-29", title: "The arm can't reach a normal table",
     before: "Pick tools off a desk, as the fixed arm does.",
     found: "The arm sits on a small, low base. A normal table top is out of its reach.",
-    after: "The job now uses a bench about 30 cm high." },
+    after: "The job now uses a bench about 30 cm high, and the shoulders were later placed level with it." },
   { id: "battery-voltage", project: "Mobile robot", date: "2026-12-29", title: "A 24 V battery isn't always 24 V",
     before: "Run everything from the 24 V pack.",
     found: "A full LiFePO4 pack reaches about 29 V. ST's motor board is listed at 25 V maximum, and the PLC at 27.6 V.",

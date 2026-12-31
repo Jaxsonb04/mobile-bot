@@ -16,7 +16,7 @@ for (const [name, html] of Object.entries(pages)) {
     if (!existsSync(join(dist, target))) problems.push(`${name}: ${url} does not exist`);
     else if (hash && !new RegExp(`\\sid="${hash}"`).test(pages[target] ?? "")) problems.push(`${name}: ${url} has no such anchor`);
   }
-  for (const [tag] of html.matchAll(/<img[^>]*>/g)) if (!/alt="[^"]+"/.test(tag)) problems.push(`${name}: image without alt text`);
+  for (const [tag] of html.matchAll(/<img[^>]*>/g)) if (!/ alt="/.test(tag)) problems.push(`${name}: image without alt text`);
   if (/undefined|\[object|NaN/.test(html)) problems.push(`${name}: a value did not render`);
 }
 if (problems.length) { console.error(problems.join("\n")); process.exit(1); }

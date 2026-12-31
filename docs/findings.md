@@ -1,6 +1,40 @@
+<!-- Generated from site/content/project.mjs by `npm run build`. Edit it there. -->
+
 # Findings
 
 What I expected, what I found and what changed, newest first.
+
+## The finished drawing still had parts that didn't fit
+
+December 30, 2026 · Mobile robot
+
+- **Expected:** The 3D design looked right, so the sizes were probably right.
+- **Found:** Checking it against the makers' drawings and pages showed otherwise. Each wheel motor cut 3 mm into its bracket, the battery was 7 mm taller than its door, and the new elbow jammed when folded past about 40°.
+- **Changed:** All fixed in the CAD before printing anything. The elbow now folds to 60°, less than the original arm's 97°, so that limit goes into the software.
+
+## With both arms out, a gentle ramp could tip it
+
+December 30, 2026 · Mobile robot
+
+- **Expected:** The battery sits low, so the robot should be steady in any pose.
+- **Found:** By calculation, reaching forward with both arms and 300 g in each hand, it could tip on an 8° slope. With the arms folded, that rises to 21°.
+- **Changed:** It drives only with its arms folded. That becomes a rule in the software.
+
+## The E-stop left the arms running
+
+December 30, 2026 · Mobile robot
+
+- **Expected:** The red button cuts motor power, so everything stops.
+- **Found:** In the first wiring plan it cut only the wheels. The arms had their own supply and would have kept moving.
+- **Changed:** Both arm supplies now sit after the same relay. The catch is that the arms drop when the button is pressed.
+
+## The LiDAR can't see the bench it drives to
+
+December 30, 2026 · Mobile robot
+
+- **Expected:** The LiDAR finds everything the robot could hit.
+- **Found:** It scans one flat slice, 158 mm above the floor. The bench top is at 300 mm, so the scan passes underneath and sees only the legs.
+- **Changed:** The body gets a second bumper at bench height, and the area under the bench will be marked on the map as somewhere not to drive.
 
 ## The first plan needed 930 hours, and the year has 612
 
@@ -8,7 +42,7 @@ December 29, 2026 · Mobile robot
 
 - **Expected:** One year of work, with every custom part included.
 - **Found:** Adding up my estimate for each task came to about 930 hours. At 12 hours a week, 51 weeks gives 612.
-- **Changed:** Split into two versions. Version 1 is a complete robot by December 2027. The extra builds moved to 2028, and nothing was deleted.
+- **Changed:** Split into two versions. Version 1 is a complete robot. The extra builds moved to a second version in 2028, and nothing was deleted. Adding the second arm later moved the end of version 1 from December to January 2028.
 
 ## The arm can't reach a normal table
 
@@ -16,7 +50,7 @@ December 29, 2026 · Mobile robot
 
 - **Expected:** Pick tools off a desk, as the fixed arm does.
 - **Found:** The arm sits on a small, low base. A normal table top is out of its reach.
-- **Changed:** The job now uses a bench about 30 cm high.
+- **Changed:** The job now uses a bench about 30 cm high, and the shoulders were later placed level with it.
 
 ## A 24 V battery isn't always 24 V
 
