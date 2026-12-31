@@ -1,0 +1,13 @@
+{
+  "name": "mobile-bot",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node site/build.mjs",
+    "check": "node site/check.mjs",
+    "serve": "npx --yes http-server dist -p 8080 -c-1"
+  },
+  "devDependencies": {
+    "marked": "18.4.5"
+  }
+}

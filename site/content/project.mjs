@@ -1,0 +1,255 @@
+// The single source for the site, docs/roadmap.md and docs/findings.md.
+// Change status here, then run `npm run build`.
+
+export const site = {
+  title: "Mobile robot",
+  author: "Jaxson Bie",
+  github: "https://github.com/Jaxsonb04",
+  repo: "https://github.com/Jaxsonb04/mobile-bot",
+  armRepo: "https://github.com/Jaxsonb04/so101-pi05",
+  asOf: "2026-12-30",
+};
+
+export const status = {
+  headline: "Designing the whole robot before building any of it",
+  done: [
+    ["Two robot arms, built from parts", "The follower arm rides on this robot. It already puts tools away on its own."],
+    ["A plan with pass tests", "Six phases, each with a measurable test written before the work starts."],
+    ["Parts for the first wheel, chosen", "Each one checked for price, stock and voltage limits."],
+  ],
+  now: [["The full design", "Every part placed in 3D, to check reach, balance and space before anything is cut or printed."]],
+  next: [["One wheel on the bench", "Phase 1 is planned to start January 4, 2027: one brushless motor, turned by my own control code."]],
+  not: "No part of the mobile base exists yet. Every number about it on this site is a target or a calculation.",
+};
+
+// Set met: true on a test only when the result is written up in log/.
+export const phases = [
+  {
+    id: 1, name: "One wheel", from: "2027-01-04", to: "2027-02-21", weeks: 7, state: "planned",
+    goal: "Understand a robot motor completely by making one turn with code I wrote.",
+    build: "A brushless motor on the bench, driven by ST's motor board. It runs first on the open SimpleFOC library, then on my own field-oriented control code. A second board sends it commands over CAN. Then a finished robot actuator gets the same commands, and I compare the two.",
+    learn: ["Three-phase motors", "field-oriented control", "current sensing", "CAN bus", "oscilloscope work"],
+    train: "Neural network basics and CS 185 homework 1, imitation learning, first in PyTorch and then in JAX.",
+    tests: [
+      { t: "My code holds a slow target speed within 5% while a wood block presses on the wheel." },
+      { t: "The motor stops within 200 ms of the CAN cable being pulled." },
+    ],
+  },
+  {
+    id: 2, name: "Rolling base", from: "2027-02-22", to: "2027-05-09", weeks: 11, state: "planned",
+    goal: "Turn one wheel into a robot that drives, stops safely and knows where it is.",
+    build: "Three wheel actuators on one CAN bus, a fused 24 V battery system, a hard-wired E-stop, a PLC that controls motor power, and a printed frame of my own design. A Raspberry Pi runs ROS 2 with a 50 Hz control loop, and a LiDAR maps the room.",
+    learn: ["Power budgets", "wiring harnesses", "PLC ladder logic", "ROS 2", "SLAM and navigation", "failure analysis"],
+    train: "Homework 2, then a small simulator of the base in JAX. A policy trained there with PPO drives the real robot to a point.",
+    tests: [
+      { t: "Driving a 2 m square ends within 10 cm of the start." },
+      { t: "30 minutes of driving gives no CAN errors." },
+      { t: "Pulling the CAN cable stops the wheels." },
+      { t: "The E-stop works 20 times out of 20, even with the PLC's output wired permanently on." },
+      { t: "The PLC trips on every fault in the failure list and stays off until it is reset." },
+      { t: "The robot maps a room and returns to a taped mark within 10 cm, 9 times out of 10." },
+    ],
+  },
+  {
+    id: 3, name: "Own electronics", from: "2027-05-10", to: "2027-07-25", weeks: 11, state: "planned",
+    goal: "Replace a bought motor board with one I designed, and give the gripper a sense of touch.",
+    build: "My own brushless motor controller, drawn in KiCad, soldered, and brought up with a written test procedure. Then soft printed fingertips with magnets inside, and a small board that reads them.",
+    learn: ["Schematics and layout", "first power-up on a current limit", "acceptance testing", "magnetic touch sensing"],
+    train: "Homework 3, then my own JAX training pipeline for a small robot policy, run as four processes on a Mac. It trains on 120 demonstrations from the arm project.",
+    tests: [
+      { t: "My board passes the same checklist as ST's and takes commands on the same CAN bus as the wheels." },
+      { t: "The fingertips detect slipping on objects they haven't felt before." },
+      { t: "A training run that is killed resumes and matches one that was never interrupted." },
+    ],
+  },
+  {
+    id: 4, name: "Drive and grab", from: "2027-07-26", to: "2027-09-19", weeks: 8, state: "planned",
+    goal: "Do the whole job once: drive, pick up a tool, drive back and put it away.",
+    build: "The arm goes on the base with a second camera. I record about 100 full tool runs by driving the robot myself, write the arm's forward and inverse kinematics, and calibrate both cameras.",
+    learn: ["Arm kinematics", "camera calibration", "mobile teleoperation", "time-synced data", "serving a model over a network"],
+    train: "Fine-tune π0.5 with the open openpi code. Train my own small policy with and without touch on the same data.",
+    tests: [
+      { t: "A repeatable score on 20 fixed layouts, three tries each." },
+      { t: "The delay from camera to action is measured." },
+      { t: "The arm touches a point the camera picked within 2 cm, 8 times out of 10." },
+      { t: "The same policy is scored with and without touch." },
+    ],
+  },
+  {
+    id: 5, name: "Scale training", from: "2027-09-20", to: "2027-11-14", weeks: 8, state: "planned",
+    goal: "Take training from one machine to several, and measure what it gains and costs.",
+    build: "The phase 3 pipeline on 1, 2 and 4 rented GPUs, then on 16 TPU chips across four machines. A job queue over two small Kubernetes clusters, with priorities, fair sharing and a controller that picks where each job runs.",
+    learn: ["Device meshes and sharding", "multi-host startup", "profiling", "Slurm and Kubernetes", "recovery from lost machines"],
+    train: "The training system is the project here. The robot's own data is the workload.",
+    tests: [
+      { t: "A report with measured speed at each size, the bottleneck found, and the gain from fixing it." },
+      { t: "A multi-machine run recovers after losing a machine." },
+      { t: "A job finishes after its whole cluster is shut off." },
+    ],
+  },
+  {
+    id: 6, name: "Learn from runs", from: "2027-11-15", to: "2027-12-26", weeks: 6, state: "planned",
+    goal: "Let the robot improve from its own attempts, and find out if it holds up with someone else using it.",
+    build: "A two-week field trial with a real user who starts the robot from my checklist, reports faults and asks for changes.",
+    learn: ["Offline reinforcement learning", "value functions", "supporting a user", "honest evaluation"],
+    train: "Homework 5, then a small version of the published RECAP method: judge the robot's own runs, label what went better or worse than expected, and retrain once.",
+    tests: [
+      { t: "A fair comparison with the phase 4 policy on the same layouts, whether or not the new one wins." },
+      { t: "Ten logged sessions with the trial user." },
+      { t: "A written answer from the user: signed off, or why not." },
+    ],
+  },
+];
+
+// state: "done" | "now" | "planned". The six phases come from the list above.
+export const timeline = [
+  { name: "Robot arms", from: "2026-10-03", to: "2026-11-15", state: "done", href: "arm.html" },
+  { name: "Design", from: "2026-12-29", to: "2027-01-03", state: "now", href: "log.html" },
+  ...phases.map(({ id, name, from, to, state }) => ({ name, from, to, state, href: `roadmap.html#phase-${id}` })),
+  { name: "Version 2", from: "2027-12-27", to: "2028-07-31", state: "planned", href: "roadmap.html#version-2" },
+];
+
+export const version2 = [
+  ["A complete robot joint", "The phase 1 motor, a printed gearbox, a position sensor and my own board, tested against the bought actuator."],
+  ["A force-sensing finger", "Strain gauges and my own amplifier, within 5% of known weights."],
+  ["Power electronics", "One half-bridge from two MOSFETs, then a 24 V to 5 V converter."],
+  ["Training on managed Kubernetes", "The four-machine job on Google's GKE, with the cloud setup written in Terraform."],
+  ["A custom kernel", "One slow operation rewritten in Pallas, JAX's kernel language, and compared with the compiler."],
+  ["A scheduler at scale", "My scheduler run against 1,000 simulated machines."],
+  ["My own position filter and map", "Compared with the ROS 2 tools they would replace."],
+  ["Vision models", "A tool detector and a small vision transformer, both trained in JAX."],
+];
+
+export const risks = [
+  ["The first motor board may not work", "Phase 3 allows time for a second version. The bought board keeps the robot running until mine passes."],
+  ["Learning from its own runs may not beat the first policy", "The result still counts if the comparison is fair, so the pass test asks for the comparison and not the win."],
+  ["The hours are estimates", "The dates assume about 12 hours a week. I'll compare that with my real pace after phase 1 and move them if needed."],
+];
+
+export const specs = [
+  ["Job", "Drive to a low bench, pick up a tool, drive to the toolbox, drop it in"],
+  ["Base", "Three 4-inch omni wheels, so it can move in any direction and turn on the spot"],
+  ["Wheel motors", "Three brushless actuators with the gears, encoder and driver in one unit"],
+  ["Arm", "SO-101: five joints and a gripper, already built"],
+  ["Power", "24 V LiFePO4 battery, fused at the pack"],
+  ["Safety", "Hard-wired E-stop, plus a PLC that can only take motor power away"],
+  ["Network", "CAN at 1 Mbps to the wheels"],
+  ["Computer", "Raspberry Pi 5 with ROS 2 and a 50 Hz control loop"],
+  ["Senses", "Wrist camera, forward camera, 2D LiDAR, motion sensor, touch fingertips"],
+  ["Commands", "Nine numbers: six for the arm, three for the base"],
+  ["Weight", "About 8 kg", "calculated"],
+  ["Top speed", "About 1.1 m/s", "calculated"],
+];
+
+export const chains = [
+  { name: "Motor power", why: "The E-stop button opens the relay directly, whatever the software is doing.",
+    steps: [["24 V battery", "A bought LiFePO4 pack"], ["Main fuse", "Right beside the pack"], ["Motor-power relay", "Closed only while the E-stop and the PLC both allow it"], ["Three wheel actuators", "Stop if commands stop"]] },
+  { name: "Driving", why: "Every wheel runs its own fast control loop. The Pi only sends targets.",
+    steps: [["LiDAR, cameras, motion sensor", "What the robot senses"], ["Raspberry Pi 5", "ROS 2, 50 targets a second"], ["CAN bus", "1 Mbps"], ["Wheel actuators", "Position, speed and torque loops"]] },
+  { name: "Learning", why: "The model is too large for the robot, so it runs on a rented GPU and answers over the network.",
+    steps: [["Demonstrations", "I drive, the robot records"], ["Training", "JAX, on GPUs and TPUs"], ["Policy server", "Turns camera views into actions"], ["Robot", "Runs them, and is scored"]] },
+];
+
+// depth: "build" = I make my own version. "use" = I work with a proven one.
+export const parts = [
+  ["Hardware", [
+    ["Frame and wheel hubs", "build", "My own CAD, printed; later a gearbox and one machined part", "2"],
+    ["Motors and joints", "build", "A brushless motor on the bench, then a complete joint", "1, V2"],
+    ["Motor control electronics", "build", "My own control code, then my own controller board", "1, 3"],
+    ["Power and safety", "build", "24 V system, fuses and E-stop. The battery pack is bought: a homemade lithium pack is a fire risk", "2"],
+    ["Machine control (PLC)", "build", "Ladder logic that runs motor power and watches for faults", "2"],
+  ]],
+  ["Signals and sensing", [
+    ["Communication", "use", "CAN, I2C, SPI and Ethernet, checked on the oscilloscope", "1 to 3"],
+    ["Firmware", "build", "C and C++ on STM32 chips, with timeouts and tests", "1 to 3"],
+    ["Touch and force", "build", "Printed fingertips that feel contact and slipping, then a force finger", "3, V2"],
+    ["LiDAR and cameras", "use", "A 2D laser scanner low on the frame, and two cameras", "2, 4"],
+  ]],
+  ["Robot software", [
+    ["ROS 2", "use", "My own nodes on top, with every drive logged and replayable", "2"],
+    ["Mapping and navigation", "use", "slam_toolbox and Nav2 first, then my own filter and map", "2, V2"],
+    ["Arm math", "build", "Forward and inverse kinematics for the SO-101", "4"],
+    ["Computer vision", "build", "Camera calibration and tag tracking, then two small models", "4, V2"],
+  ]],
+  ["Learning", [
+    ["Robot data", "build", "Demonstrations, time-synced recording, automatic checks", "4"],
+    ["Learning from demonstrations", "build", "My own small policy, then a fine-tuned π0.5", "1, 3, 4"],
+    ["Reinforcement learning", "build", "PPO on the base, then learning from the robot's own runs", "2, 3, 6"],
+    ["Training infrastructure", "build", "A JAX pipeline across several GPUs and TPUs, with job scheduling", "3 to 5"],
+  ]],
+];
+
+export const swaps = [
+  ["Motor control code", "SimpleFOC on ST's motor board", "My own control loops", "Holds speed within 5% under load"],
+  ["Motor controller", "ST's motor board", "My own circuit board", "Passes the same checklist as ST's"],
+  ["Machine control", "OpenPLC's simulator", "My own ladder program", "Trips on every fault, stays off until reset"],
+  ["Touch sensor", "The open eFlesh design", "Printed fingertips and my own sensor board", "Detects slipping on new objects"],
+  ["Training code", "openpi", "My own small JAX pipeline", "Resumes after a kill with matching loss"],
+  ["Robot joint", "The bought actuator", "My motor, gearbox, sensor and board", "Same tests, both results written down"],
+];
+
+export const openQuestions = [
+  ["Will the Pi's CAN board run at 1 Mbps?", "Its page lists the Pi 5 but not a top speed. Test it with one actuator before building around it."],
+  ["Will the LiDAR driver build on ROS 2 Lyrical?", "The maker's driver lists this LiDAR but not this ROS version. Build it from source on the bench first."],
+  ["Does OpenPLC run on the Arduino Opta without a paid license?", "Its code suggests so. Confirm it in the editor before buying the Opta."],
+  ["Is 8 kg right?", "It comes from adding up part weights. The 3D design is the first real check."],
+];
+
+// Newest first within each project.
+export const findings = [
+  { id: "hours", project: "Mobile robot", date: "2026-12-29", title: "The first plan needed 930 hours, and the year has 612",
+    before: "One year of work, with every custom part included.",
+    found: "Adding up my estimate for each task came to about 930 hours. At 12 hours a week, 51 weeks gives 612.",
+    after: "Split into two versions. Version 1 is a complete robot by December 2027. The extra builds moved to 2028, and nothing was deleted." },
+  { id: "bench-height", project: "Mobile robot", date: "2026-12-29", title: "The arm can't reach a normal table",
+    before: "Pick tools off a desk, as the fixed arm does.",
+    found: "The arm sits on a small, low base. A normal table top is out of its reach.",
+    after: "The job now uses a bench about 30 cm high." },
+  { id: "battery-voltage", project: "Mobile robot", date: "2026-12-29", title: "A 24 V battery isn't always 24 V",
+    before: "Run everything from the 24 V pack.",
+    found: "A full LiFePO4 pack reaches about 29 V. ST's motor board is listed at 25 V maximum, and the PLC at 27.6 V.",
+    after: "ST's board only ever runs on the bench supply, the PLC gets its own 12 V converter, and my own motor board will be designed for at least 40 V." },
+  { id: "sensor-voltage", project: "Mobile robot", date: "2026-12-29", title: "The sensor connector supplies 5 V, not 3.3 V",
+    before: "Plug the position sensor straight into the motor board and run it at 3.3 V.",
+    found: "The board's sensor connector carries 5 V. The sensor accepts either, but its signals should match the chip's 3.3 V.",
+    after: "The sensor will be powered from 3.3 V. Finding a safe place to take that from the board is on the list before first power-up." },
+  { id: "serving", project: "Mobile robot", date: "2026-12-29", title: "The new model won't run on my laptop",
+    before: "Run the fine-tuned π0.5 on the Mac, as the arm project did.",
+    found: "The arm used LeRobot's version of the model. The openpi code is only tested on Ubuntu and needs an NVIDIA GPU.",
+    after: "The policy will be served from a rented GPU, and the delay from camera to action becomes a pass test." },
+  { id: "accuracy", project: "Mobile robot", date: "2026-12-29", title: "One centimetre was too much to ask of hobby servos",
+    before: "The arm hits a point the camera picked within 1 cm.",
+    found: "That is tighter than this arm's servos can be expected to repeat.",
+    after: "Within 2 cm, 8 times out of 10." },
+  { id: "startup-theory", project: "Robot arm", date: "2026-12-05", title: "One of my own fixes was for a bug that wasn't there",
+    before: "The wrist moved by itself at startup, so I changed the order in which the software switches the motors on.",
+    found: "Checking against LeRobot's current code before sending the fix, I saw that my explanation didn't hold up. The shutdown bug I fixed at the same time was real, and LeRobot has since fixed it the same way.",
+    after: "I corrected the public report and didn't send the pull request. The cause of the wrist movement is still unknown." },
+  { id: "camera-drops", project: "Robot arm", date: "2026-11-11", title: "The camera fault followed the camera, not the socket",
+    before: "Two cameras on one USB hub, so I blamed bandwidth.",
+    found: "The system log showed the wrist camera physically disconnecting 193 times in one evening. Swapping hub sockets moved nothing: the drops stayed with that camera.",
+    after: "Replacing the camera and cable together fixed it. The same 10-minute soak test then ran clean." },
+  { id: "coverage", project: "Robot arm", date: "2026-11-10", title: "The model failed where it had no examples",
+    before: "50 demonstrations looked like enough for a first model.",
+    found: "It never solved the right side of the table. Only 8% of the demonstrations had tools there.",
+    after: "103 new demonstrations raised that to 40%. The right side went from no tools to the best zone, 14 of 20." },
+  { id: "calibration", project: "Robot arm", date: "2026-11-08", title: "Zero is the middle of the sweep",
+    before: "Both arms calibrated the same way, yet 7° apart at the base.",
+    found: "LeRobot's source showed that a joint's zero isn't the pose you start from. It is the middle of the range you sweep.",
+    after: "Matching the two ranges brought the arms to under 0.5° apart." },
+];
+
+export const arm = {
+  zones: [
+    ["Right of the box", 14, 20, "Where the first model solved nothing"],
+    ["Left and front", 10, 20, ""],
+    ["Far left", 8, 16, ""],
+    ["Mixed and hard", 10, 24, ""],
+  ],
+  facts: [
+    ["32", "faults traced and logged"],
+    ["153", "demonstrations recorded"],
+    ["Under 0.5°", "between the two arms after calibration"],
+    ["42 of 80", "tools put away on a fixed 20-layout test"],
+  ],
+};
