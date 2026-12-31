@@ -1,0 +1,329 @@
+[
+  {
+    "group": "Senses",
+    "name": "Head camera",
+    "text": "Looks down over both hands and the space in front. In the first design it sits 0.64 m up, tilted down 32°.",
+    "when": "Planned, phase 4",
+    "inside": false,
+    "dots": [
+      {
+        "x": 52.0,
+        "y": 5.8
+      }
+    ]
+  },
+  {
+    "group": "Senses",
+    "name": "Two wrist cameras",
+    "text": "One on each arm. They see what the fingers are about to touch.",
+    "when": "Planned, phase 4",
+    "inside": false,
+    "dots": [
+      {
+        "x": 22.2,
+        "y": 25.1
+      },
+      {
+        "x": 47.3,
+        "y": 36.6
+      }
+    ]
+  },
+  {
+    "group": "Senses",
+    "name": "LiDAR",
+    "text": "A laser scanner in the open gap. It maps the room from about 158 mm up, so it misses trash lying on the floor. The cameras have to find that.",
+    "when": "Planned, phase 2",
+    "inside": false,
+    "dots": [
+      {
+        "x": 55.5,
+        "y": 66.8
+      }
+    ]
+  },
+  {
+    "group": "Senses",
+    "name": "Motion sensor",
+    "text": "Feels turning and tilting between laser scans.",
+    "when": "Planned, phase 2. Inside the body",
+    "inside": true,
+    "dots": [
+      {
+        "x": 60.9,
+        "y": 60.2
+      }
+    ]
+  },
+  {
+    "group": "Senses",
+    "name": "Two bumpers",
+    "text": "One high, one low. They touch first if it rolls into something.",
+    "when": "Planned, phase 2",
+    "inside": false,
+    "dots": [
+      {
+        "x": 39.7,
+        "y": 52.1
+      },
+      {
+        "x": 39.5,
+        "y": 77.8
+      }
+    ]
+  },
+  {
+    "group": "Senses",
+    "name": "Touch fingertips",
+    "text": "Soft printed tips with magnets inside. They feel contact and slipping, on one arm first.",
+    "when": "Planned, phase 3",
+    "inside": false,
+    "dots": [
+      {
+        "x": 39.3,
+        "y": 39.2
+      }
+    ]
+  },
+  {
+    "group": "Senses",
+    "name": "Wheel encoders",
+    "text": "Built into each wheel actuator.",
+    "when": "Planned, phase 2. Inside the body",
+    "inside": true,
+    "dots": [
+      {
+        "x": 58.4,
+        "y": 78.1
+      },
+      {
+        "x": 35.7,
+        "y": 74.0
+      }
+    ]
+  },
+  {
+    "group": "Senses",
+    "name": "Power monitoring",
+    "text": "The PLC watches the battery and motor voltages.",
+    "when": "Planned, phase 2. Inside the body",
+    "inside": true,
+    "dots": [
+      {
+        "x": 60.7,
+        "y": 52.2
+      }
+    ]
+  },
+  {
+    "group": "Senses",
+    "name": "Force-sensing finger",
+    "text": "Strain gauges and my own amplifier.",
+    "when": "Planned, version 2, April to October 2028",
+    "inside": false,
+    "dots": []
+  },
+  {
+    "group": "Moves",
+    "name": "Three omni wheels",
+    "text": "It can drive in any direction and turn on the spot.",
+    "when": "Planned, phase 2",
+    "inside": false,
+    "dots": [
+      {
+        "x": 65.1,
+        "y": 81.7
+      },
+      {
+        "x": 26.2,
+        "y": 73.9
+      }
+    ]
+  },
+  {
+    "group": "Moves",
+    "name": "Three wheel actuators",
+    "text": "Brushless motor, gears, encoder and driver in one unit.",
+    "when": "Planned, phase 2. Inside the body",
+    "inside": true,
+    "dots": [
+      {
+        "x": 58.4,
+        "y": 78.1
+      },
+      {
+        "x": 35.7,
+        "y": 74.0
+      }
+    ]
+  },
+  {
+    "group": "Moves",
+    "name": "Two arms",
+    "text": "Five joints and a gripper each, in my own printed bodies. The shoulders have to change so the arms can reach the floor.",
+    "when": "Planned, phase 4",
+    "inside": false,
+    "dots": [
+      {
+        "x": 57.8,
+        "y": 30.5
+      },
+      {
+        "x": 31.5,
+        "y": 27.5
+      }
+    ]
+  },
+  {
+    "group": "Moves",
+    "name": "My own motor controller",
+    "text": "A board I design and build, then test against the bought one.",
+    "when": "Planned, phase 3",
+    "inside": false,
+    "dots": []
+  },
+  {
+    "group": "Thinks",
+    "name": "Raspberry Pi 5",
+    "text": "Runs ROS 2 and sends the wheels 50 targets a second.",
+    "when": "Planned, phase 2. Inside the body",
+    "inside": true,
+    "dots": [
+      {
+        "x": 50.9,
+        "y": 59.8
+      }
+    ]
+  },
+  {
+    "group": "Thinks",
+    "name": "Mapping and navigation",
+    "text": "Maps a room and finds its way back.",
+    "when": "Planned, phase 2. Software",
+    "inside": false,
+    "dots": []
+  },
+  {
+    "group": "Thinks",
+    "name": "Camera calibration",
+    "text": "With tag tracking, it turns what the cameras see into points the arms can reach.",
+    "when": "Planned, phase 4. Software",
+    "inside": false,
+    "dots": []
+  },
+  {
+    "group": "Thinks",
+    "name": "Learns from demonstrations",
+    "text": "I drive it, it records, and a robot model learns the job.",
+    "when": "Planned, phase 4. Software",
+    "inside": false,
+    "dots": []
+  },
+  {
+    "group": "Thinks",
+    "name": "Learns from its own runs",
+    "text": "It improves from its own attempts.",
+    "when": "Planned, phase 6. Software",
+    "inside": false,
+    "dots": []
+  },
+  {
+    "group": "Safety",
+    "name": "E-stop",
+    "text": "Cuts the wheels and arms directly, with no software in between.",
+    "when": "Planned, phase 2",
+    "inside": false,
+    "dots": [
+      {
+        "x": 50.7,
+        "y": 40.4
+      }
+    ]
+  },
+  {
+    "group": "Safety",
+    "name": "PLC",
+    "text": "A small industrial controller that can only take motor power away.",
+    "when": "Planned, phase 2. Inside the body",
+    "inside": true,
+    "dots": [
+      {
+        "x": 60.7,
+        "y": 52.2
+      }
+    ]
+  },
+  {
+    "group": "Safety",
+    "name": "Start and reset buttons",
+    "text": "After a fault, motor power stays off until someone presses reset.",
+    "when": "Planned, phase 2",
+    "inside": false,
+    "dots": [
+      {
+        "x": 64.5,
+        "y": 44.1
+      }
+    ]
+  },
+  {
+    "group": "Safety",
+    "name": "Wheels stop on silence",
+    "text": "If commands stop arriving, each wheel stops itself.",
+    "when": "Planned, phase 2",
+    "inside": false,
+    "dots": [
+      {
+        "x": 65.1,
+        "y": 81.7
+      },
+      {
+        "x": 26.2,
+        "y": 73.9
+      }
+    ]
+  },
+  {
+    "group": "Safety",
+    "name": "Arms folded to drive",
+    "text": "Keeps it steady on slopes.",
+    "when": "Planned, phase 4",
+    "inside": false,
+    "dots": [
+      {
+        "x": 57.8,
+        "y": 30.5
+      },
+      {
+        "x": 31.5,
+        "y": 27.5
+      }
+    ]
+  },
+  {
+    "group": "Safety",
+    "name": "Status light and buzzer",
+    "text": "Planned for the base. The light sits in the front slot.",
+    "when": "Planned, phase 2",
+    "inside": false,
+    "dots": [
+      {
+        "x": 39.8,
+        "y": 57.4
+      }
+    ]
+  },
+  {
+    "group": "Power",
+    "name": "24 V LiFePO4 battery",
+    "text": "Sits low in the base, slides out through a side door, and is fused at the pack.",
+    "when": "Planned, phase 2. Inside the body",
+    "inside": true,
+    "dots": [
+      {
+        "x": 53.5,
+        "y": 70.7
+      }
+    ]
+  }
+]
