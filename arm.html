@@ -18,32 +18,32 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar">
-  <a class="brand" href="index.html">Jaxson Bie</a>
+  <a class="brand" href="index.html">Mobile Bot</a>
   <nav class="pages" aria-label="Pages"><a href="index.html">Home</a>
-<span class="has"><a href="robot.html" aria-describedby="n1">Robot</a><span class="tip" role="tooltip" id="n1">Every system, with a 3D model you can take apart</span></span>
-<span class="has"><a href="roadmap.html" aria-describedby="n2">Roadmap</a><span class="tip" role="tooltip" id="n2">Six phases, and the tests that end each one</span></span>
-<span class="has"><a href="findings.html" aria-describedby="n3">Findings</a><span class="tip" role="tooltip" id="n3">What I expected, what I found and what changed</span></span>
-<span class="has"><a href="log.html" aria-describedby="n4">Log</a><span class="tip" role="tooltip" id="n4">Dated notes on the work, newest first</span></span>
-<span class="has"><a href="arm.html" aria-current="page" aria-describedby="n5">First robot</a><span class="tip" role="tooltip" id="n5">The arm that puts tools away on its own</span></span></nav>
-  <button type="button" class="here" data-pop="toc" aria-expanded="false" aria-controls="toc"><span class="vh">On this page. Now at: </span><svg class="ring" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><circle cx="10" cy="10" r="8" pathLength="100"/></svg><span id="now">Overview</span><svg class="chev" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-  <button type="button" class="burger" data-pop="menu" aria-expanded="false" aria-controls="menu">Menu</button>
+<span class="has"><a href="robot.html" aria-describedby="n1">Robot</a><span class="tip" role="tooltip" id="n1">Interactive 3D model and parts</span></span>
+<span class="has"><a href="roadmap.html" aria-describedby="n2">Roadmap</a><span class="tip" role="tooltip" id="n2">Build phases and tests</span></span>
+<span class="has"><a href="findings.html" aria-describedby="n3">Findings</a><span class="tip" role="tooltip" id="n3">Design changes and test results</span></span>
+<span class="has"><a href="log.html" aria-describedby="n4">Log</a><span class="tip" role="tooltip" id="n4">Build notes by date</span></span>
+<span class="has"><a href="arm.html" aria-current="page" aria-describedby="n5">First robot</a><span class="tip" role="tooltip" id="n5">Tool sorting with the SO-101</span></span></nav>
+  <button type="button" class="here" data-pop="toc" aria-expanded="false" aria-controls="toc"><svg class="ring" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><circle cx="10" cy="10" r="8" pathLength="100"/></svg><span class="location">Sections<span id="now">Overview</span></span><svg class="chev" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button type="button" class="burger" data-pop="menu" aria-expanded="false" aria-controls="menu"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 4h14M1 8h14M1 12h14" stroke="currentColor" stroke-width="1.6"/></svg>Pages</button>
 </header>
 <nav id="toc" class="pop" aria-label="On this page"><p>On this page</p><ol><li><a href="#top">Overview</a></li>
 <li><a href="#result">The result</a></li>
 <li><a href="#build">The build</a></li>
-<li><a href="#data">Missing examples</a></li>
-<li><a href="#read">Read it all</a></li>
+<li><a href="#data">Right-side coverage</a></li>
+<li><a href="#read">Project records</a></li>
 <li><a href="#more">Explore</a></li></ol></nav>
-<nav id="menu" class="pop" aria-label="All pages"><ul><li><a href="index.html"><b>Home</b><span>The project on one page</span></a></li>
-<li><a href="robot.html"><b>Robot</b><span>Every system, with a 3D model you can take apart</span></a></li>
-<li><a href="roadmap.html"><b>Roadmap</b><span>Six phases, and the tests that end each one</span></a></li>
-<li><a href="findings.html"><b>Findings</b><span>What I expected, what I found and what changed</span></a></li>
-<li><a href="log.html"><b>Log</b><span>Dated notes on the work, newest first</span></a></li>
-<li><a href="arm.html" aria-current="page"><b>First robot</b><span>The arm that puts tools away on its own</span></a></li></ul></nav>
+<nav id="menu" class="pop" aria-label="All pages"><ul><li><a href="index.html"><b>Home</b><span>Project overview</span></a></li>
+<li><a href="robot.html"><b>Robot</b><span>Interactive 3D model and parts</span></a></li>
+<li><a href="roadmap.html"><b>Roadmap</b><span>Build phases and tests</span></a></li>
+<li><a href="findings.html"><b>Findings</b><span>Design changes and test results</span></a></li>
+<li><a href="log.html"><b>Log</b><span>Build notes by date</span></a></li>
+<li><a href="arm.html" aria-current="page"><b>First robot</b><span>Tool sorting with the SO-101</span></a></li></ul></nav>
 <main id="main">
 
 <section class="panel deep first" id="top" data-spy="Overview">
-  <div class="head"><h1>The first robot</h1><p>Two <span class="has"><button type="button" class="term" aria-describedby="t5">SO-101</button><span class="tip" role="tooltip" id="t5">An open-source robot arm by TheRobotStudio, with six servos and printed parts.</span></span> arms, built from parts between October 3 and November 15, 2026. I move one by hand and the other copies it. From 153 of those demonstrations, a model learned to put tools into a box by itself.</p></div>
+  <div class="head"><h1>The first robot</h1><p>I built two <span class="has"><button type="button" class="term" aria-describedby="t5">SO-101</button><span class="tip" role="tooltip" id="t5">An open-source six-servo arm by TheRobotStudio.</span></span> arms in six weeks. I guided one by hand while the other copied it. After 153 demonstrations, the model could sort tools on its own.</p></div>
   <figure class="film">
     <div class="screen">
       <video id="film" muted loop playsinline preload="metadata" poster="media/arm-first-pass-wide.jpg" aria-label="Two camera views of the robot arm picking up three bit strips and a screwdriver and putting them into a toolbox">
@@ -51,18 +51,18 @@
         <source src="media/arm-first-pass-wide.mp4" type="video/mp4">
       </video>
       <span class="cam a" aria-hidden="true">Overhead camera</span><span class="cam b" aria-hidden="true">Wrist camera</span>
-      <button type="button" id="play">Play</button>
+      <button type="button" id="play" class="playback paused" aria-label="Play video" title="Play video"><svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true"><path class="pause" d="M4 3h4v14H4zm8 0h4v14h-4z"/><path class="play" d="M5 2l13 8-13 8z"/></svg></button>
     </div>
-    <figcaption>What my first arm sees while it works. Nobody is controlling it. November 10, 2026, shown at 3× speed.</figcaption>
+    <figcaption>Autonomous run · November 10, 2026 · 3× speed</figcaption>
   </figure>
   <div class="proof" id="result" data-spy="The result">
     <div class="score">
       <h2 class="big">42 of 80</h2>
-      <p>tools put away by the final model. It passed 3 of 20 layouts outright.</p>
-      <p>Every model gets the same 20 layouts, in the same order, with the same rules: hands off, 90 seconds, and a pass only when all four tools are in the box. Every failed trial came down to one skill, closing the gripper on the tool.</p>
-      <p>One trial per layout is too few to rank two close models. The next test will repeat fewer layouts.</p>
+      <p>tools put away. The arm cleared 3 of 20 layouts.</p>
+      <p>Four tools, 90 seconds, no help. Every failed trial came down to a missed grasp.</p>
+      <p>With one trial per layout, small score differences are inconclusive.</p>
     </div>
-    <fieldset class="zones"><legend>Every layout in the test. <span class="mouse">Point at one</span><span class="touch">Tap one</span> to see it.</legend><div class="zone"><p><b>Left and front</b><span>10 of 20</span></p><div class="tiles"><label class="tile"><input type="radio" name="layout" value="1" data-got="2" data-zone="Left and front"><span class="vh">Layout 1, 2 of 4 tools put away</span><span class="cells" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i></span></label>
+    <fieldset class="zones"><legend>Select a layout to see the tools.</legend><div class="zone"><p><b>Left and front</b><span>10 of 20</span></p><div class="tiles"><label class="tile"><input type="radio" name="layout" value="1" data-got="2" data-zone="Left and front"><span class="vh">Layout 1, 2 of 4 tools put away</span><span class="cells" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i></span></label>
 <label class="tile"><input type="radio" name="layout" value="2" data-got="4" data-zone="Left and front"><span class="vh">Layout 2, 4 of 4 tools put away</span><span class="cells" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></label>
 <label class="tile"><input type="radio" name="layout" value="3" data-got="2" data-zone="Left and front"><span class="vh">Layout 3, 2 of 4 tools put away</span><span class="cells" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i></span></label>
 <label class="tile"><input type="radio" name="layout" value="4" data-got="1" data-zone="Left and front"><span class="vh">Layout 4, 1 of 4 tools put away</span><span class="cells" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></span></label>
@@ -87,7 +87,7 @@
 </section>
 <section class="wrap" id="build" data-spy="The build">
   <h2>The build</h2>
-  <p class="lede">I printed every part, set up 12 servos one at a time, wired both arms and calibrated them against each other, to under 0.5° apart. Some of the published parts didn't fit the real hardware, so I edited them and test-printed until they did. Along the way I traced and logged 32 faults.</p>
+  <p class="lede">I reprinted parts that didn’t fit, wired 12 servos and calibrated the two arms to within 0.5° of each other. I logged 32 faults.</p>
   <div class="photos">
     <figure class="photo tall"><a href="media/2026-10-12-printing-parts.jpg" data-zoom><img src="media/2026-10-12-printing-parts.jpg" width="900" height="960" loading="lazy" alt="Black arm parts on the bed of a 3D printer"></a><figcaption>Printing, October 12</figcaption></figure>
     <figure class="photo tall"><a href="media/2026-10-12-motor-setup-bench.jpg" data-zoom><img src="media/2026-10-12-motor-setup-bench.jpg" width="1000" height="1482" loading="lazy" alt="Servo boxes, printed parts and a controller board on a desk"></a><figcaption>Servo setup, October 12</figcaption></figure>
@@ -95,14 +95,17 @@
     <figure class="photo tall"><a href="media/2026-11-08-camera-stand.jpg" data-zoom><img src="media/2026-11-08-camera-stand.jpg" width="1000" height="1334" loading="lazy" alt="A tall printed camera stand beside the arm and its toolbox"></a><figcaption>Overhead camera stand, November 8</figcaption></figure>
   </div>
 </section>
-<section class="wrap job" id="data" data-spy="Missing examples" data-now="Examples">
-  <div><h2>More data, where it was missing</h2>
-  <p class="lede">The first model never put away a tool from the right side of the table. Mapping its examples showed why: only 8% of them were there. I recorded 103 more, checked every one, and kept 83. That raised it to 40%.</p>
-  <p class="lede">The right side went from no tools at all to the best zone, 14 of 20.</p></div>
+<section class="wrap job" id="data" data-spy="Right-side coverage">
+  <div><h2>Right-side coverage</h2>
+  <p class="lede">The arm missed every tool on the right. I kept 83 of 103 new demonstrations. That side became its best, with 14 of 20 tools put away.</p>
+  <figure class="coverage"><figcaption>Training examples on the right</figcaption>
+    <div>Before<span aria-hidden="true" style="--share:8%"></span><b>8%</b></div>
+<div>After<span aria-hidden="true" style="--share:40%"></span><b>40%</b></div>
+  </figure></div>
   <figure><div class="compare" style="--at:50%"><img src="media/coverage-before.jpg" width="638" height="438" loading="lazy" alt="Where the tools started in the training examples, seen from above. The right side of the table goes from nearly empty to covered."><img class="over" src="media/coverage-after.jpg" width="638" height="438" loading="lazy" alt=""><b class="tag">Before: 50</b><b class="tag right">After: 120</b><i aria-hidden="true"></i><input type="range" min="0" max="100" value="50" aria-label="Compare: Before: 50 on the left, After: 120 on the right"></div><figcaption>Where the tools started in the training examples. Drag to compare.</figcaption></figure>
 </section>
-<section class="wrap" id="read" data-spy="Read it all">
-  <h2>Read the whole thing</h2>
+<section class="wrap" id="read" data-spy="Project records">
+  <h2>Project records</h2>
   <div class="cards links">
     <a href="https://github.com/Jaxsonb04/so101-pi05/blob/main/REPORT.md"><b>Project report<svg class="arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></b><span>The build, the test method and all 32 faults</span></a>
     <a href="https://github.com/Jaxsonb04/so101-pi05/blob/main/BUILD_LOG.md"><b>Build log<svg class="arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></b><span>Day-by-day notes</span></a>
@@ -110,17 +113,17 @@
   </div>
 </section><section class="wrap explore" id="more" data-spy="Explore">
   <h2>Explore the project</h2>
-  <ul class="one"><li class="pic"><a href="robot.html"><picture><source srcset="media/dark/front.webp" media="(prefers-color-scheme: dark)"><img src="media/front.webp" width="796" height="932" alt="" loading="lazy"></picture><b>Robot<svg class="arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></b><span>Every system, with a 3D model you can take apart</span></a></li>
-  <li><a href="index.html"><b>Home<svg class="arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></b><span>The project on one page</span><small>The robot and its 25 planned features</small></a></li>
-<li><a href="roadmap.html"><b>Roadmap<svg class="arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></b><span>Six phases, and the tests that end each one</span><small>Phase 1 is planned to start January&nbsp;4, 2027</small></a></li>
-<li><a href="findings.html"><b>Findings<svg class="arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></b><span>What I expected, what I found and what changed</span><small>17 so far, including the times I was wrong</small></a></li>
-<li><a href="log.html"><b>Log<svg class="arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></b><span>Dated notes on the work, newest first</span><small>Latest: The shoulders lean, and a simulation catches a weak mount, December&nbsp;30, 2026</small></a></li></ul>
+  <ul class="one"><li class="pic"><a href="robot.html"><picture><source srcset="media/dark/front.webp" media="(prefers-color-scheme: dark)"><img src="media/front.webp" width="796" height="932" alt="" loading="lazy"></picture><b>Robot<svg class="arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></b><span>Interactive 3D model and parts</span></a></li>
+  <li><a href="index.html"><b>Home<svg class="arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></b><span>Project overview</span><small>25 planned features</small></a></li>
+<li><a href="roadmap.html"><b>Roadmap<svg class="arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></b><span>Build phases and tests</span><small>Starts January&nbsp;4, 2027</small></a></li>
+<li><a href="findings.html"><b>Findings<svg class="arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></b><span>Design changes and test results</span><small>17 findings</small></a></li>
+<li><a href="log.html"><b>Log<svg class="arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></b><span>Build notes by date</span><small>Updated December&nbsp;30, 2026</small></a></li></ul>
 </section>
 </main>
 <footer class="panel deep foot">
   <div><p class="name">Jaxson Bie</p><p><a href="https://github.com/Jaxsonb04">GitHub profile</a><a href="https://github.com/Jaxsonb04/so101-pi05">The robot arm's code</a></p></div>
   <div>
-    <p>I do the building, wiring and testing by hand. I use Claude Code, an AI coding assistant, to research parts, draw the 3D design, check plans, and help write software and these pages.</p>
+    <p>I build, wire and test the hardware. Claude Code and Codex assist with research, design, software and this site.</p>
     <p>Arm design by <a href="https://github.com/TheRobotStudio/SO-ARM100">TheRobotStudio</a>. π0.5 by <a href="https://github.com/Physical-Intelligence/openpi">Physical Intelligence</a>. Robot software from <a href="https://github.com/huggingface/lerobot">Hugging Face LeRobot</a>. Drawings made with the <a href="https://github.com/wheresryan22/anatomy">Anatomy</a> kit.</p>
     <p>Status as of December 30, 2026.</p>
   </div>

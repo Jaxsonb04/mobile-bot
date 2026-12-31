@@ -20,7 +20,7 @@
   const menus = $$("[data-pop]").map((b) => [b, document.getElementById(b.dataset.pop)]);
   const close = (except) => { for (const [b, p] of menus) if (p !== except) { p.classList.remove("on"); b.setAttribute("aria-expanded", "false"); } };
   for (const [b, p] of menus) {
-    b.addEventListener("click", () => { const on = !p.classList.contains("on"); close(p); p.classList.toggle("on", on); b.setAttribute("aria-expanded", on); if (on) { const a = $("a[aria-current]", p) || $("a", p); if (a) a.focus({ preventScroll: true }); } });
+    b.addEventListener("click", () => { const on = !p.classList.contains("on"); close(p); p.classList.toggle("on", on); b.setAttribute("aria-expanded", on); if (on) { const a = $("a[aria-current]", p) || $("a", p); if (a) { a.focus({ preventScroll: true }); p.scrollTop = a.offsetTop - p.clientHeight / 2; } } });
     p.addEventListener("click", (e) => { if (e.target.closest("a")) close(); });
     p.addEventListener("focusout", (e) => { if (e.relatedTarget && !p.contains(e.relatedTarget) && e.relatedTarget !== b) close(); });
   }
@@ -28,16 +28,16 @@
   addEventListener("click", (e) => { if (!e.target.closest(".pop, [data-pop]")) close(); });
   addEventListener("keydown", (e) => { if (e.key !== "Escape") return; const open = menus.find(([, p]) => p.classList.contains("on")); if (open) { close(); open[0].focus(); } });
 
-  // Where you are: names the section in the middle of the window, fills the ring, and marks the contents list.
-  const spy = $$("[data-spy]").filter((s) => s.id), marks = $$("#toc a, .side-toc a"), side = $(".side .stage"), sideToc = $(".side") || $(".with-toc > .side-toc");
+  // Track the section below the sticky header and update the reading progress.
+  const ring = $(".ring"), spy = $$("[data-spy]").filter((s) => s.id), marks = $$("#toc a, .side-toc a"), side = $(".side .stage"), sideToc = $(".side") || $(".with-toc > .side-toc");
   let here = null, waiting = false;
   const where = () => {
     waiting = false;
-    const max = root.scrollHeight - innerHeight, seen = spy.filter((s) => s.offsetParent !== null || s.getClientRects().length);
+    const max = root.scrollHeight - innerHeight, seen = spy.filter((s) => !s.hidden);
     let at = seen[0];
-    for (const s of seen) if (s.getBoundingClientRect().top < innerHeight * .45) at = s;
+    for (const s of seen) if (scrollY > 4 && s.getBoundingClientRect().top <= Math.min(innerHeight * .35, 180)) at = s;
     if (scrollY >= max - 4 && scrollY > 0) at = seen[seen.length - 1];
-    $(".ring").style.setProperty("--read", max > 0 ? Math.min(1, scrollY / max) : 0);
+    ring.style.setProperty("--read", max > 0 ? Math.min(1, scrollY / max) : 0);
     if (!at || at === here) return;
     here = at;
     $("#now").textContent = at.dataset.now || at.dataset.spy;
@@ -71,34 +71,45 @@
   });
 
   // Dots on a robot picture. A dot and its row open the same card. The row, or the plain list, is the keyboard route.
-  const ease = "cubic-bezier(.22,1,.36,1)";
   for (const bot of $$(".spots")) {
     const dots = $$(".dot[data-f]", bot), layer = $(".dots", bot), rows = $$(".rows button", bot), one = bot.matches(".opened") && $(".card", bot);
     let shown = null, pinned = false, later;
-    const hide = () => { clearTimeout(later); if (shown === null) return; for (const el of $$(".on", bot)) el.classList.remove("on"); layer.classList.remove("busy"); shown = null; pinned = false; };
-    const show = (f, from) => {
+    const hide = () => {
       clearTimeout(later);
-      if (shown === f) return;
+      if (shown === null) return;
+      for (const el of $$(".on", bot)) {
+        el.classList.remove("on");
+        if (el.matches("button")) el.setAttribute("aria-expanded", "false");
+      }
+      layer.classList.remove("busy"); shown = null; pinned = false;
+    };
+    const show = (f, from, preview = false) => {
+      clearTimeout(later);
+      if (shown === f && preview) return;
       hide(); shown = f;
       const card = one || document.getElementById(f), mine = dots.filter((d) => d.dataset.f === f), row = $(`[data-f="${f}"]:not(.dot)`, bot);
       if (one) one.innerHTML = row.innerHTML;
-      for (const el of [card, row, ...mine]) if (el) el.classList.add("on");
+      for (const el of [row, ...mine]) if (el) el.classList.add("on");
       if (mine.length) layer.classList.add("busy");
+      if (preview) return;
+      if (!one) row.setAttribute("aria-expanded", "true");
+      card.classList.add("on");
       if (narrow.matches) return;
       const b = bot.getBoundingClientRect(), dot = from && from.matches(".dot") ? from : mine[0], a = (dot || row).getBoundingClientRect();
       let x = dot ? a.left + a.width / 2 - 135 : a.left - 282, y = dot ? a.bottom - 4 : a.top - 10;
-      if (y + card.offsetHeight > innerHeight - 8) y = dot ? a.top - card.offsetHeight + 4 : innerHeight - card.offsetHeight - 8;
+      if (y + card.offsetHeight > innerHeight - 8 && dot) y = a.top - card.offsetHeight + 4;
+      y = Math.max(76, Math.min(y, innerHeight - card.offsetHeight - 8));
       x = Math.max(16, Math.min(x, root.clientWidth - 286));
       card.style.left = x - b.left + "px"; card.style.top = y - b.top + "px";
     };
     const leave = mouse(() => { if (!pinned) { clearTimeout(later); later = setTimeout(hide, 180); } });
     for (const el of [...rows, ...dots]) {
       const f = el.dataset.f;
-      el.addEventListener("pointerenter", mouse(() => { if (!pinned) show(f, el); }));
+      el.addEventListener("pointerenter", mouse(() => { if (!pinned) show(f, el, !one); }));
       el.addEventListener("pointerleave", leave);
-      el.addEventListener("focus", () => { if (el.matches(":focus-visible")) show(f, el); });
+      el.addEventListener("focus", () => { if (el.matches(":focus-visible")) show(f, el, !one); });
       el.addEventListener("blur", hide);
-      el.addEventListener("click", () => { if (pinned && shown === f) return hide(); if (shown !== f) show(f, el); pinned = true; });
+      el.addEventListener("click", () => { if (pinned && shown === f) return hide(); show(f, el); pinned = true; });
     }
     if (one) for (const li of $$("li[data-f]", bot)) {
       const lit = (on) => mouse(() => { for (const d of dots) if (d.dataset.f === li.dataset.f) d.classList.toggle("on", on); layer.classList.toggle("busy", on); });
@@ -107,16 +118,14 @@
     for (const card of $$(".card", bot)) { card.addEventListener("pointerenter", () => clearTimeout(later)); card.addEventListener("pointerleave", leave); }
     addEventListener("click", (e) => { if (!e.target.closest(".rows button, .dot, .card")) hide(); });
     addEventListener("keydown", (e) => { if (e.key === "Escape") hide(); });
+    addEventListener("resize", hide);
     const turn = () => {
       const pick = $("[name=group]:checked", bot);
       if (!pick) return;
       hide();
       for (const el of $$("[data-g]", bot)) el.hidden = el.dataset.g !== pick.value;
     };
-    for (const pick of $$("[name=group]", bot)) pick.addEventListener("change", () => {
-      turn();
-      if (!still.matches && layer.animate) dots.filter((d) => !d.hidden).forEach((d, i) => d.animate([{ opacity: 0, transform: "scale(.3)" }, { opacity: 1, transform: "none" }], { duration: 400, delay: i * 50, easing: ease, fill: "backwards" }));
-    });
+    for (const pick of $$("[name=group]", bot)) pick.addEventListener("change", turn);
     turn(); // a browser may restore an earlier choice when you come back
   }
   if (narrow.matches) for (const d of $$(".legend")) d.open = false;
@@ -125,9 +134,13 @@
   const film = $("#film");
   if (film) {
     const play = $("#play"), small = matchMedia("(max-width: 700px)");
-    const label = () => { play.textContent = film.paused ? "Play" : "Pause"; };
+    const label = () => {
+      play.classList.toggle("paused", film.paused);
+      play.title = film.paused ? "Play video" : "Pause video";
+      play.setAttribute("aria-label", play.title);
+    };
     film.addEventListener("play", label); film.addEventListener("pause", label);
-    let chosen = false;
+    let auto = !still.matches, visible = false;
     const go = () => { const p = film.play(); if (p) p.catch(() => {}); };
     // Some browsers ignore media on a video source, and none of them look again when the window changes.
     const fit = () => {
@@ -138,8 +151,10 @@
     };
     hear(small, fit); film.addEventListener("loadedmetadata", fit, { once: true });
     if (small.matches) film.poster = "media/arm-first-pass-stacked.jpg";
-    play.addEventListener("click", () => { chosen = true; film.paused ? go() : film.pause(); });
-    new IntersectionObserver(([x]) => { if (!chosen && !still.matches) x.isIntersecting ? go() : film.pause(); }, { threshold: .3 }).observe(film);
+    play.addEventListener("click", () => { auto = film.paused; auto ? go() : film.pause(); });
+    const sync = () => visible && auto ? go() : film.pause();
+    hear(still, () => { if (still.matches) { auto = false; sync(); } });
+    new IntersectionObserver(([x]) => { visible = x.isIntersecting; sync(); }).observe(film);
   }
 
   // Test layouts: the pictures sit in one 5 by 4 sheet of 384 x 288 px tiles.
@@ -207,7 +222,7 @@
     let el; try { el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) { return; }
     if (!el) return;
     if (el.hidden || el.closest("[hidden]")) { const all = $("[name=project][value=all]"); if (all) { all.checked = true; all.dispatchEvent(new Event("change")); } }
-    if (el.matches("details")) { el.open = true; el.scrollIntoView(); }
+    if (el.matches("details")) { el.open = true; el.scrollIntoView({ behavior: "instant" }); }
   };
   addEventListener("hashchange", arrive); arrive();
   let wasOpen = [];
@@ -234,17 +249,17 @@
     box.addEventListener("click", (e) => { if (e.target.localName !== "img") box.close(); });
   }
 
+  new ResizeObserver(soon).observe(document.body);
   addEventListener("scroll", soon, { passive: true }); addEventListener("resize", soon); addEventListener("load", soon); where();
 
-  // Entrances: everything is visible by default, and plays its entrance once as it comes into view.
-  if (!root.animate) return;
-  const rise = (el, delay = 0) => el.animate([{ opacity: 0, transform: "translateY(28px)" }, { opacity: 1, transform: "none" }], { duration: 700, delay, easing: ease, fill: "backwards" });
-  const enter = (sel, run) => {
-    const io = new IntersectionObserver((xs) => { for (const x of xs) if (x.isIntersecting) { io.unobserve(x.target); if (!still.matches) run(x.target); } });
-    for (const el of $$(sel)) if (el.getBoundingClientRect().top > innerHeight) io.observe(el);
-  };
-  enter("main h2:not(.model h2), .head > p, .film, .job figure, .score, .tip-over > div, .compare, .figure, .opened, #size figure", (el) => rise(el));
-  enter(".rail, .steps, .explore ul, .cards, .photos, .trio", (el) => Array.from(el.children).forEach((k, i) => rise(k, i * 90)));
-  enter(".zones", (el) => $$(".on", el).forEach((k, i) => k.animate([{ transform: "scale(0)" }, { transform: "none" }], { duration: 450, delay: 150 + i * 22, easing: ease, fill: "backwards" })));
-  enter(".tilt", (el) => el.animate([{ transform: "rotate(0)" }, { transform: getComputedStyle(el).transform }], { duration: 1300, delay: 350, easing: ease, fill: "backwards" }));
+  // Keep content in place during fast scrolls and anchor jumps.
+  if (!root.animate || still.matches) return;
+  const enter = new IntersectionObserver((xs) => {
+    for (const x of xs) if (x.isIntersecting) {
+      enter.unobserve(x.target);
+      if (!still.matches && x.boundingClientRect.top > innerHeight * .7)
+        x.target.animate([{ opacity: .65 }, { opacity: 1 }], { duration: 180 });
+    }
+  }, { rootMargin: "0px 0px 60px" });
+  for (const el of $$(".rail, .film, .job figure, .cards, .photos, .trio, .explore ul")) enter.observe(el);
 })();
