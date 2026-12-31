@@ -64,7 +64,7 @@ export const model = (k, G, lib) => {
 export const card = {
   title: "How three wheels drive in any direction",
   hint: "Point where the robot should go, or use the arrow keys.",
-  caption: "Each wheel can only push along its own rim, but the small rollers let it slide sideways. Mixing three pushes gives any direction, or a turn on the spot. The floor arrows show how fast each wheel turns, and which way.",
+  caption: "The arrows show wheel speed and direction. Rollers allow sideways travel, so the three wheels can also spin the base in place.",
   label: "A six-sided robot base with three omni wheels on a floor of moving tiles. An arrow on the deck shows the direction of travel and an arrow beside each wheel shows its speed.",
 };
 export const build = (m) => {

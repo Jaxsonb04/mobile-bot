@@ -54,9 +54,9 @@ export const model = (k, G, lib) => {
   return { K, back, powerLines, controlLines, relay, wheel, estop, plc, TAU, W, H };
 };
 export const card = {
-  title: "Why the E-stop works even if the software doesn't",
-  hint: "Select the drawing, or press Enter, to press the button, release it, then reset.",
-  caption: "The relay's coil only pulls the copper bar down while current flows through both the E-stop button and the PLC's output. Pressing the button breaks that circuit by hand, so the bar springs up and every motor loses power. The one wheel here stands in for all the wheels and arms. Letting go isn't enough. Someone has to press reset.",
+  title: "Emergency stop circuit",
+  hint: "Click or press Enter to stop, release and reset.",
+  caption: "The E-stop opens the relay circuit and cuts power to the wheels and arms. Releasing the button leaves the motors off until reset.",
   label: "A battery, a fuse, a relay and a wheel joined by a thick clay-colored cable. A thin dark circuit runs through an emergency stop button and a teal controller to the relay's coil.",
 };
 export const build = (m) => { const g = m.K.g; return m.back() + g("power", m.powerLines(true)) + g("control", m.controlLines(false, true, true)) + g("relay", m.relay(0)) + g("wheel", m.wheel(0, true)) + g("estop", m.estop(0, 0)) + g("plc", m.plc(true)); };

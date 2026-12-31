@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+short: Checking fit in CAD
 title: Design the whole robot first
 project: Mobile robot
 ---

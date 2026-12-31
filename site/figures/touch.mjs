@@ -64,7 +64,7 @@ export const model = (k, G, lib) => {
 export const card = {
   title: "How a soft fingertip feels something slip",
   hint: "Move down to press harder and sideways to pull the tool. The arrow keys work too.",
-  caption: "The printed fingertip squashes and leans when it is touched. Magnets inside move with it, and sensors on the board below measure the change. Pressing and pulling move the magnets in different ways, so a slip shows up before the tool falls.",
+  caption: "Magnets shift as the fingertip flexes. Sensors distinguish pressure from sideways movement to detect slipping.",
   label: "A soft layered fingertip on a circuit board, under a test stand that presses a tool handle onto it. Orange magnets sit inside the layers. Three gauges show the magnetic field along three directions.",
 };
 export const build = (m) => {

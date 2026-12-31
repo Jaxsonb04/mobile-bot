@@ -91,7 +91,7 @@ export const model = (k, G, lib) => {
 export const card = {
   title: "How a brushless motor turns",
   hint: "Move across the drawing, or use the arrow keys, to press the wood block on the wheel.",
-  caption: "Current in the three sets of coils makes a magnetic field, the arrow. My code keeps it a quarter turn ahead of the magnets, so it always pulls. When the block slows the wheel, the code raises the current until the speed is back.",
+  caption: "The arrow tracks the magnetic field, a quarter turn ahead of the magnets. Under load, the controller raises current to restore speed.",
   label: "A cutaway brushless motor on a stand. Twelve coils in three colours sit inside a ring of magnets. Three gauges show the current in each set of coils, and a wood block can be pressed against the wheel.",
 };
 export const build = (m) => {

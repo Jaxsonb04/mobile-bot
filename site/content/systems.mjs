@@ -1,18 +1,18 @@
 // What the 3D drawing on the robot page says about each system. `view` is a view name in robot3d/anatomy.js,
 // and part names match the CAD.
 export const systems = [
-  { view: "robot", name: "Whole robot", title: "Reaches the floor, rolls anywhere",
-    text: "The heavy parts sit low: battery and motors in the lower body, electronics above them, arms on top. The shoulders lean 45° forward. With upright shoulders, the fingertips stopped about 10 cm above the floor.",
+  { view: "robot", name: "Whole robot", title: "Floor reach",
+    text: "The original grippers stopped 10 cm above the floor. Tilting the shoulders forward 45° closed the gap in CAD.",
     facts: [
       ["Size","388 × 345 × 671 mm"],
-      ["Weight","about 11.1 kg, calculated"],
-      ["Reach","3 to 23 cm past the front bumper, on the floor. Calculated"],
-      ["Bin","up to 35 cm tall, open at the top"],
-      ["Tipping","20° slope with arms folded, 7° with both stretched out and holding 300 g each. Calculated"],
-      ["Rule","Drive only with the arms folded"],
+      ["Weight","≈ 11.1 kg"],
+      ["Reach","3–23 cm past the bumper"],
+      ["Bin","Open top, ≤ 35 cm tall"],
+      ["Tipping","20° folded · 7° extended with 300 g per hand"],
+      ["Driving","Arms folded"],
     ] },
   { view: "apart", name: "Taken apart", title: "Five layers on six posts",
-    text: "Each layer lifts off without disturbing the one below it. Six aluminum posts tie the decks together. The upper shell does more than cover the electronics: its two round pods carry the leaning shoulder mounts.",
+    text: "Six aluminum posts support the decks. Each layer lifts off independently.",
     parts: [
       ["Upper body shell","Covers the electronics and carries both arms"],
       ["Power deck","Holds the computer, converters and servo boards"],
@@ -22,7 +22,7 @@ export const systems = [
       ["Lower body shell","Closes the base and keeps fingers off the motors"],
     ] },
   { view: "drive", name: "Drive", title: "Three wheels, any direction",
-    text: "Each wheel has rollers around its rim, so it pushes one way and slips freely the other. With three of them 120° apart, mixing their speeds moves the robot in any direction while it turns. The readout shows the three speeds for the path you see.",
+    text: "Rollers let each wheel slide sideways. Three wheels spaced 120° apart let the base turn and travel at the same time.",
     parts: [
       ["Omni wheel 1","4 inch wheel with two rows of rollers"],
       ["Wheel actuator 1","RobStride EduLite 05: motor, gearbox and controller in one, on a CAN bus"],
@@ -31,7 +31,7 @@ export const systems = [
       ["Wheel hub 1","Printed part that joins the wheel to the motor"],
     ] },
   { view: "power", name: "Power and E-stop", title: "One button cuts every motor",
-    text: "Battery power passes the main fuse, then splits. The computer and PLC stay on. The wheels and arms get power only through the motor relay, and the red button opens that relay directly, even if the software has crashed. The arms drop when it opens, so hands stay out from under them.",
+    text: "The E-stop opens the motor relay directly. The computer and PLC stay on. Both arms lose power and drop, so keep hands clear.",
     parts: [
       ["24 V battery","LiFePO4 pack, 10 Ah, held down by two straps"],
       ["Main fuse box","Cuts the battery off if a wire shorts"],
@@ -41,15 +41,15 @@ export const systems = [
       ["Pi 5 V supply","Steps 24 V down for the computer"],
       ["Left arm supply","Steps 24 V down to 6 V for one arm’s servos. It switches on last, after the relay has closed"],
     ] },
-  { view: "map", name: "Mapping", title: "A laser that spins to find walls",
-    text: "The LiDAR sits in the open gap and measures the distance to whatever its beam hits. Those points become a map, and matching new points to the map tells the robot where it is. The beam is about 16 cm up, so it sees the bin but passes over most trash. Finding trash is the cameras’ job.",
+  { view: "map", name: "Mapping", title: "LiDAR mapping",
+    text: "LiDAR maps the room and tracks the robot’s position. Its beam passes above most floor debris, so cameras locate the trash.",
     parts: [
       ["LiDAR head","RPLIDAR C1. Its beam is about 158 mm above the floor"],
       ["Upper bumper","Touches first if the robot rolls into something tall"],
       ["Lower bumper","Touches first for low obstacles"],
     ] },
-  { view: "brain", name: "Computer", title: "Cameras in, motion out",
-    text: "The Raspberry Pi 5 gathers the camera pictures, laser points and joint angles, then sends commands to the wheels and arms. The large vision-language-action model runs on a rented GPU and sends back 15 numbers: six joints for each arm, and three for the base.",
+  { view: "brain", name: "Computer", title: "Motion control",
+    text: "The Pi sends sensor data to a model on a remote GPU. It returns 15 commands, six per arm and three for the base.",
     parts: [
       ["Raspberry Pi 5","Runs ROS 2 and talks to every other part"],
       ["USB hub","Cameras, servo boards and LiDAR need more ports than the Pi has"],
@@ -58,7 +58,7 @@ export const systems = [
       ["Motion sensor","Feels turning and tilting between laser scans"],
     ] },
   { view: "arms", name: "Arms", title: "Six servos in each arm",
-    text: "Five joints place the hand and the sixth closes it. The joints and lengths match the SO-101 arm, so its software and joint math still apply, but the printed body is new. The poses you see were checked for collisions in the CAD model.",
+    text: "Five joints position each gripper. A sixth servo closes it. I kept the SO-101 geometry and checked the pickup poses in CAD.",
     parts: [
       ["Shoulder mount","Leans the arm 45° forward and holds the first servo, which turns the whole arm"],
       ["Upper arm","116 mm from shoulder to elbow"],
@@ -68,7 +68,7 @@ export const systems = [
       ["Moving finger","Closes on things up to about 8 cm wide. Its pad gives grip"],
     ] },
   { view: "see", name: "Vision", title: "Three cameras watch the work",
-    text: "The head camera looks for trash and the bin. The robot’s own body hides the floor closest to it, so a small camera on each wrist covers that part and sees what the fingers are about to touch.",
+    text: "The head camera locates the bin and debris. Wrist cameras cover the blind spot near the bumper.",
     parts: [
       ["Head camera lens","Looks down 45°. It sees the floor from about 13 cm past the bumper outward"],
       ["Wrist camera housing","Moves with the hand, so the fingers are always in view"],

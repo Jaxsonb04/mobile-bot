@@ -1,5 +1,6 @@
 ---
 date: 2026-11-15
+short: Final arm results
 title: The arm project is finished
 project: Robot arm
 ---

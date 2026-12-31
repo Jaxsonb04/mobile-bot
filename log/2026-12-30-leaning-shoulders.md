@@ -1,6 +1,7 @@
 ---
 date: 2026-12-30
 order: 1
+short: A weak shoulder mount in simulation
 title: The shoulders lean, and a simulation catches a weak mount
 photo: job.webp | 1278 | 1169 | Render of the robot holding a crumpled paper over a trash bin with one arm, while the other picks an empty can up from the floor | A render of poses from the simulation
 project: Mobile robot
