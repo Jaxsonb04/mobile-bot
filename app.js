@@ -157,19 +157,21 @@
     new IntersectionObserver(([x]) => { visible = x.isIntersecting; sync(); }).observe(film);
   }
 
-  // Test layouts: the pictures sit in one 5 by 4 sheet of 384 x 288 px tiles.
+  // Test layouts
   const zones = $(".zones");
   if (zones) {
     const show = (r) => {
-      const i = r.value - 1, x = i % 5 * 384 + 4, y = Math.floor(i / 5) * 288 + 32, p = $("#peek");
-      p.style.backgroundPosition = `${x / (1920 - 376) * 100}% ${y / (1152 - 252) * 100}%`;
-      p.setAttribute("aria-label", `Overhead photo of layout ${r.value}, with the tools on the table`);
+      const p = $("#peek");
+      p.src = `media/layouts/${r.value}.webp`;
+      p.alt = `Overhead photo of layout ${r.value}, with the tools on the table`;
       $("#peek-a").textContent = `Layout ${r.value}: ${r.dataset.got} of 4 tools put away`;
       $("#peek-b").textContent = r.dataset.zone;
     };
     const picked = () => show($("[name=layout]:checked"));
     for (const t of $$(".tile")) { t.addEventListener("pointerenter", mouse(() => show($("input", t)))); t.addEventListener("change", picked); }
     zones.addEventListener("pointerleave", picked);
+    // Fetch every photo when someone reaches the tiles, so a photo doesn't lag its caption
+    for (const e of ["pointerenter", "focusin"]) zones.addEventListener(e, () => { for (const r of $$("[name=layout]")) new Image().src = `media/layouts/${r.value}.webp`; }, { once: true });
     picked();
   }
 
