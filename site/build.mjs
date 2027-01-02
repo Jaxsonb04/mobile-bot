@@ -72,7 +72,7 @@ const pages = [
 const explore = (self) => {
   const extra = {
     "robot.html": render("front"),
-    "arm.html": `<img src="media/2026-10-15-shoulder-assembly.jpg" width="900" height="1120" loading="lazy" alt="">`,
+    "arm.html": `<img src="media/2026-10-15-shoulder-assembly.jpg" width="1080" height="1344" loading="lazy" alt="">`,
     "index.html": `<small>${features.length} planned features</small>`,
     "roadmap.html": `<small>Starts January&nbsp;4, 2027</small>`,
     "findings.html": `<small>${c.findings.length} findings</small>`,
@@ -183,7 +183,7 @@ const layouts = () => {
     if (scores.reduce((a, b) => a + b) !== got || scores.length * 4 !== of) throw new Error(`layouts in "${zone}" do not add up`);
     return `<div class="zone"><p><b>${zone}</b><span>${got} of ${of}</span></p><div class="tiles">${scores.map((s) => `<label class="tile"><input type="radio" name="layout" value="${++n}" data-got="${s}" data-zone="${zone}"${n === 9 ? " checked" : ""}><span class="vh">Layout ${n}, ${s} of 4 tools put away</span><span class="cells" aria-hidden="true">${[0, 1, 2, 3].map((k) => `<i${k < s ? ' class="on"' : ""}></i>`).join("")}</span></label>`).join("\n")}</div>${note ? `<small>${note}</small>` : ""}</div>`;
   })}</fieldset>
-    <figure class="peek"><div id="peek" role="img" aria-label="Overhead photo of layout 9"></div><figcaption aria-live="polite"><b id="peek-a">Layout 9: 4 of 4 tools put away</b><span id="peek-b">Right of the box</span></figcaption></figure>`;
+    <figure class="peek"><img id="peek" src="media/layouts/9.webp" width="640" height="480" loading="lazy" alt="Overhead photo of layout 9, with the tools on the table"><figcaption aria-live="polite"><b id="peek-a">Layout 9: 4 of 4 tools put away</b><span id="peek-b">Right of the box</span></figcaption></figure>`;
 };
 
 // ---------- phases ----------
@@ -417,7 +417,7 @@ ${each(phases, (p) => `<section class="phase" id="phase-${p.id}" data-spy="${p.n
 const leads = [
   ["floor-reach", compare({ a: "reach-first.webp", b: "reach-leaning.webp", w: 1200, h: 1104, la: "First design", lb: "Leaning shoulders", alt: "Side views of the robot reaching down. In the first design the fingertips stop above the floor. With leaning shoulders they touch it.", start: 60 })],
   ["tipping", ramp],
-  ["coverage", compare({ a: "coverage-before.jpg", b: "coverage-after.jpg", w: 638, h: 438, la: "50 demonstrations", lb: "120 demonstrations", alt: "Where the tools started in the training examples, seen from above. The right side of the table goes from nearly empty to covered." })],
+  ["coverage", compare({ a: "coverage-before.jpg", b: "coverage-after.jpg", w: 1280, h: 876, la: "50 demonstrations", lb: "120 demonstrations", alt: "Where the tools started in the training examples, seen from above. The right side of the table goes from nearly empty to covered." })],
 ];
 page("findings.html", {
   title: "Findings",
@@ -467,7 +467,7 @@ page("arm.html", {
   <div class="photos">
     ${zoom("2026-10-12-printing-parts.jpg", 900, 960, "Black arm parts on the bed of a 3D printer", "Printing, October 12")}
     ${zoom("2026-10-12-motor-setup-bench.jpg", 1000, 1482, "Servo boxes, printed parts and a controller board on a desk", "Servo setup, October 12")}
-    ${zoom("2026-10-15-shoulder-assembly.jpg", 900, 1120, "The arm's shoulder joint on its printed base", "Shoulder assembly, October 15")}
+    ${zoom("2026-10-15-shoulder-assembly.jpg", 1080, 1344, "The arm's shoulder joint on its printed base", "Shoulder assembly, October 15")}
     ${zoom("2026-11-08-camera-stand.jpg", 1000, 1334, "A tall printed camera stand beside the arm and its toolbox", "Overhead camera stand, November 8")}
   </div>
 </section>
@@ -477,7 +477,7 @@ page("arm.html", {
   <figure class="coverage"><figcaption>Training examples on the right</figcaption>
     ${each([["Before",8],["After",40]], ([name,n]) => `<div>${name}<span aria-hidden="true" style="--share:${n}%"></span><b>${n}%</b></div>`)}
   </figure></div>
-  <figure>${compare({ a: "coverage-before.jpg", b: "coverage-after.jpg", w: 638, h: 438, la: "Before: 50", lb: "After: 120", alt: "Where the tools started in the training examples, seen from above. The right side of the table goes from nearly empty to covered." })}<figcaption>Where the tools started in the training examples. Drag to compare.</figcaption></figure>
+  <figure>${compare({ a: "coverage-before.jpg", b: "coverage-after.jpg", w: 1280, h: 876, la: "Before: 50", lb: "After: 120", alt: "Where the tools started in the training examples, seen from above. The right side of the table goes from nearly empty to covered." })}<figcaption>Where the tools started in the training examples. Drag to compare.</figcaption></figure>
 </section>
 <section class="wrap" id="read" data-spy="Project records">
   <h2>Project records</h2>
