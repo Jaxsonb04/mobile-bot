@@ -241,7 +241,7 @@ figure.haze,.pic:not(.photo) img{background:radial-gradient(closest-side,var(--g
 .tile:hover .cells{background:#625a52}
 .tile input:checked~.cells{box-shadow:0 0 0 2px var(--deep),0 0 0 4px var(--on-deep)}
 .tile input:focus-visible~.cells{box-shadow:0 0 0 2px var(--deep),0 0 0 5px var(--data)}
-#peek{aspect-ratio:376/252;border-radius:16px;background:#171412 url(media/2026-11-12-layouts-results.jpg) no-repeat;background-size:510.64% auto}
+#peek{display:block;width:100%;aspect-ratio:376/252;border-radius:16px;background:#171412;object-fit:cover;object-position:bottom}
 .peek figcaption{margin-top:12px;font-size:16px}
 .peek figcaption b{display:block}
 .peek figcaption span{color:var(--fog)}
